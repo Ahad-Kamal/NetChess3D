@@ -86,4 +86,5 @@ private:
 	int m_debugID = 0;;
 	Rgba8 m_clearColor = Rgba8( 0, 0, 0, 1 );
 	SoundPlaybackID m_music;
+	bool m_showGUI = false;
 };

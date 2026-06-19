@@ -101,8 +101,10 @@ void Game::Update()
 	{
 		return;
 	}
-
-	UpdateDearImGui();
+	if( m_showGUI )
+	{
+		UpdateDearImGui();
+	}
 
 	UpdateNonChessEntities( deltaSeconds );
 	m_player->Update( deltaSeconds );
@@ -265,6 +267,9 @@ void Game::UpdateNonChessEntities( float deltaSeconds )
 	}
 	DebugAddScreenText( debugText, debugBox, 20.f, Vec2( 0.f, 1.f ), 0.f );
 
+	AABB2 guiTextBox = AABB2( 1.f, 760.f, 1600.f, 775.f );
+	std::string guiText = "Press F1 to toggle GUI";
+	DebugAddScreenText( guiText, guiTextBox, 20.f, Vec2( 0.f, 1.f ), 0.f );
 
 	/*AABB2 positionBox = AABB2( 1.f, 784.f, 800.f, 799.f );
 	std::string positionText = Stringf( "Position: %.2f, %.2f, %.2f", m_player->m_position.x, m_player->m_position.y, m_player->m_position.z );
@@ -354,10 +359,12 @@ void Game::UpdateKeyboardInput()
 		CursorMode cursorMode = input->m_cursorState.m_cursorMode;
 		if( cursorMode == CursorMode::FPS )
 		{
+			m_showGUI = true;
 			input->SetCursorMode( CursorMode::POINTER );
 		}
 		else if( cursorMode == CursorMode::POINTER )
 		{
+			m_showGUI = false;
 			input->SetCursorMode( CursorMode::FPS );
 		}
 	}
