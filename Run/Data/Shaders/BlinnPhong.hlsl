@@ -23,32 +23,32 @@ struct PixelInput
 //------------------------------------------------------------------------------------------------
 cbuffer PerFrameConstants : register( b1 )
 {
-    float Time;
-    int DebugID;
+    float c_time;
+    int c_debugID;
     float2 PER_FRAME_EMPTY_PADDING;
 };
 
 //------------------------------------------------------------------------------------------------
 cbuffer CameraConstants : register( b2 )
 {
-	float4x4 WorldToCameraTransform;	// View transform
-	float4x4 CameraToRenderTransform;	// Non-standard transform from game to DirectX conventions
-	float4x4 RenderToClipTransform;		// Projection transform
+	float4x4 c_worldToCameraTransform;	// View transform
+	float4x4 c_cameraToRenderTransform;	// Non-standard transform from game to DirectX conventions
+	float4x4 c_renderToClipTransform;		// Projection transform
 };
 
 //------------------------------------------------------------------------------------------------
 cbuffer ModelConstants : register( b3 )
 {
-	float4x4 ModelToWorldTransform;		// Model transform
-	float4 ModelColor;
+	float4x4 c_modelToWorldTransform;		// Model transform
+	float4 c_modelColor;
 };
 
 //------------------------------------------------------------------------------------------------
 cbuffer LightConstants : register( b8 )
 {
-    float3 SunDirection;
-    float SunIntensity;
-    float AmbientIntensity;
+    float3 c_sunDirection;
+    float c_sunIntensity;
+    float c_ambientIntensity;
 	float3 LIGHT_EMPTY_PADDING;
 };
 
@@ -76,14 +76,14 @@ float3 DecodeRGBtoXYZ( float3 rgbInput )
 PixelInput VertexMain( VertexInput input )
 {
 	float4 modelPosition = float4( input.modelPosition, 1 );
-	float4 worldPosition = mul( ModelToWorldTransform, modelPosition );
-	float4 cameraPosition = mul( WorldToCameraTransform, worldPosition );
-	float4 renderPosition = mul( CameraToRenderTransform, cameraPosition );
-	float4 clipPosition = mul( RenderToClipTransform, renderPosition );
+	float4 worldPosition = mul( c_modelToWorldTransform, modelPosition );
+	float4 cameraPosition = mul( c_worldToCameraTransform, worldPosition );
+	float4 renderPosition = mul( c_cameraToRenderTransform, cameraPosition );
+	float4 clipPosition = mul( c_renderToClipTransform, renderPosition );
 
-	float3 worldTangent = mul( ModelToWorldTransform, float4( input.modelTangent, 0.0f ) ).xyz;
-	float3 worldBitangent = mul( ModelToWorldTransform, float4( input.modelBitangent, 0.0f ) ).xyz;
-	float3 worldNormal = mul( ModelToWorldTransform, float4( input.modelNormal, 0.0f ) ).xyz;
+	float3 worldTangent = mul( c_modelToWorldTransform, float4( input.modelTangent, 0.0f ) ).xyz;
+	float3 worldBitangent = mul( c_modelToWorldTransform, float4( input.modelBitangent, 0.0f ) ).xyz;
+	float3 worldNormal = mul( c_modelToWorldTransform, float4( input.modelNormal, 0.0f ) ).xyz;
 
 	PixelInput vsOutput;
 	vsOutput.clipPosition = clipPosition;
@@ -104,7 +104,7 @@ float4 PixelMain( PixelInput input ) : SV_Target0
 	
 	// Diffuse color
 	float4 surfaceColor = input.color;
-	float4 modelColor = ModelColor;
+	float4 modelColor = c_modelColor;
 	float4 diffuseColor = diffuseTexel * surfaceColor * modelColor;
 
 	// TBN to World
@@ -118,49 +118,49 @@ float4 PixelMain( PixelInput input ) : SV_Target0
     float3 worldMicroNormal = mul( tbnMicroNormal, tbnToWorld );	
 	
 	// Lighting
-    float ambientLight = AmbientIntensity;
-    float directionalLight = SunIntensity * saturate( dot( worldMicroNormal, -SunDirection ) );
+    float ambientLight = c_ambientIntensity;
+    float directionalLight = c_sunIntensity * saturate( dot( worldMicroNormal, -c_sunDirection ) );
     float4 lightColor = float4( ( ambientLight + directionalLight ).xxx, 1 );
 	
     // Final Color
     float4 finalColor = diffuseColor * lightColor;
 	
 	// Debug modes
-	if( DebugID == 1 )
+	if( c_debugID == 1 )
     {
 		finalColor = diffuseTexel;
     }
-    else if( DebugID == 2 )
+    else if( c_debugID == 2 )
     {
 		finalColor = normalTexel;
     }
-    else if( DebugID == 3 )
+    else if( c_debugID == 3 )
     {
 		finalColor.rgb = float3( input.uv.x, input.uv.y, 0 );
     }
-    else if( DebugID == 4 )
+    else if( c_debugID == 4 )
     {
 		finalColor.rgb = EncodeXYZtoRGB( input.worldTangent.xyz );
     }
-    else if( DebugID == 5 )
+    else if( c_debugID == 5 )
     {
 		finalColor.rgb = EncodeXYZtoRGB( input.worldBitangent.xyz );
     }
-    else if( DebugID == 6 )
+    else if( c_debugID == 6 )
     {
         finalColor.rgb = EncodeXYZtoRGB( input.worldNormal.xyz );
     }
-    else if( DebugID == 7 )
+    else if( c_debugID == 7 )
     {
         finalColor.rgb = EncodeXYZtoRGB( tbnMicroNormal.xyz );
     }
-    else if( DebugID == 8 )
+    else if( c_debugID == 8 )
     {
-        float directionalLight = SunIntensity * saturate( dot( input.worldNormal, -SunDirection ) );
+        float directionalLight = c_sunIntensity * saturate( dot( input.worldNormal, -c_sunDirection ) );
         float4 lightColor = float4( ( ambientLight + directionalLight ).xxx, 1 );
         finalColor.rgb = EncodeXYZtoRGB( lightColor.xyz );
     }
-    else if( DebugID == 9 )
+    else if( c_debugID == 9 )
     {
         finalColor.rgb = EncodeXYZtoRGB( lightColor.xyz );
     }

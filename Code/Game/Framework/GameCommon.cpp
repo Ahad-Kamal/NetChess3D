@@ -16,11 +16,11 @@ ConstantBuffer* g_lightCBO = nullptr;
 void SetLightConstants( const Vec3& sunDirection, float sunIntensity, float ambientIntensity )
 {
 	LightConstants lightConstants;
-	lightConstants.SunDirection[ 0 ] = sunDirection.x;
-	lightConstants.SunDirection[ 1 ] = sunDirection.y;
-	lightConstants.SunDirection[ 2 ] = sunDirection.z;
-	lightConstants.SunIntensity = sunIntensity;
-	lightConstants.AmbientIntensity = ambientIntensity;
+	lightConstants.c_sunDirection[ 0 ] = sunDirection.x;
+	lightConstants.c_sunDirection[ 1 ] = sunDirection.y;
+	lightConstants.c_sunDirection[ 2 ] = sunDirection.z;
+	lightConstants.c_sunIntensity = sunIntensity;
+	lightConstants.c_ambientIntensity = ambientIntensity;
 	g_engine->m_render->CopyCPUToGPU( &lightConstants, sizeof( LightConstants ), g_lightCBO );
 	g_engine->m_render->BindConstantBuffer( k_lightConstantSlot, g_lightCBO );
 }

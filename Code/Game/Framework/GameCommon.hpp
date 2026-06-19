@@ -10,9 +10,9 @@ class ConstantBuffer;
 //-----------------------------------------------------------------------------------------------
 struct LightConstants
 {
-	float SunDirection[ 3 ];
-	float SunIntensity;
-	float AmbientIntensity;
+	float c_sunDirection[ 3 ];
+	float c_sunIntensity;
+	float c_ambientIntensity;
 	float EMPTY_PADDING[ 3 ];
 };
 static const int k_lightConstantSlot = 8;
