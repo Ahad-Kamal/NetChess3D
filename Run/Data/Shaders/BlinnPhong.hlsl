@@ -77,6 +77,22 @@ float3 DecodeRGBtoXYZ( float3 rgbInput )
 	return ( rgbInput * 2.f ) - 1.f;
 }
 
+//-----------------------------------------------------------------------------------------------
+float RangeMap( float inValue, float inStart, float inEnd, float outStart, float outEnd )
+{
+	if( inStart == inEnd )
+	{
+		return 0.5f;		  
+	}
+	
+	float numerator = inValue - inStart;
+	float denominator = 1 / ( inEnd - inStart );
+    float valueFromZeroToOne = numerator * denominator;
+	
+    float outValue = outStart + valueFromZeroToOne * ( outEnd - outStart );
+    return outValue;
+}
+
 //------------------------------------------------------------------------------------------------
 PixelInput VertexMain( VertexInput input )
 {
@@ -123,19 +139,26 @@ float4 PixelMain( PixelInput input ) : SV_Target0
     float3 worldNormal = normalize( input.worldNormal );
     float3x3 tbnToWorld = float3x3( worldTangent, worldBitangent, worldNormal );
 
-	// Micro normals	
+	// Micro normals
 	float3 tbnMicroNormal = normalize( DecodeRGBtoXYZ( normalTexel.rgb ) );
     float3 worldMicroNormal = mul( tbnMicroNormal, tbnToWorld );	
 	
 	// Lighting
 	float3 pixelToCameraNormal = normalize( c_cameraPosition - input.worldPosition );
     float ambientLight = c_ambientIntensity;
+	float3 totalDiffuseLighting = float3( 0.f, 0.f, 0.f );
+	float3 totalSpecularLighting = float3( 0.f, 0.f, 0.f );
+	float specularExponent = RangeMap( glossiness, 0.f, 1.f, 1.f, 32.f );
 	
 	// Sunlight
 	float3 pixelToLightNormal = -c_sunDirection;
 	float3 halfNormal = normalize( pixelToLightNormal + pixelToCameraNormal );
     float directionalLight = c_sunIntensity * saturate( dot( worldMicroNormal, halfNormal ) );
     float4 lightColor = float4( ( ambientLight + directionalLight ).xxx, 1 );
+	
+	// Point Lights
+	
+	// Spotlights
 	
     // Final Color
     float4 finalColor = diffuseColor * lightColor;
