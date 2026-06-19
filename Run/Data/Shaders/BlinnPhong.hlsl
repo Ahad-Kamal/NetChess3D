@@ -21,6 +21,20 @@ struct PixelInput
 	float3 worldNormal : NORMAL;
 };
 
+//-----------------------------------------------------------------------------------------------
+struct Light
+{
+    float3 c_position;
+    float4 c_color;
+    float c_ambience;
+    float c_minRadius;
+    float c_maxRadius;
+    float3 c_fwdDirection;
+    float c_innerConeThreshold;
+    float c_outerConeThreshold;
+    float LIGHT_EMPTY_PADDING;
+};
+
 //------------------------------------------------------------------------------------------------
 cbuffer PerFrameConstants : register( b1 )
 {
@@ -47,12 +61,13 @@ cbuffer ModelConstants : register( b3 )
 };
 
 //------------------------------------------------------------------------------------------------
+#define MAX_LIGHTS 8
 cbuffer LightConstants : register( b8 )
 {
+    float4 c_sunColor;
     float3 c_sunDirection;
-    float c_sunIntensity;
-    float c_ambientIntensity;
-	float3 LIGHT_EMPTY_PADDING;
+    int c_numLights;
+	Light c_lights[ MAX_LIGHTS ];
 };
 
 //------------------------------------------------------------------------------------------------
@@ -145,15 +160,18 @@ float4 PixelMain( PixelInput input ) : SV_Target0
 	
 	// Lighting
 	float3 pixelToCameraNormal = normalize( c_cameraPosition - input.worldPosition );
-    float ambientLight = c_ambientIntensity;
+    //float ambientLight = c_ambientIntensity;
+	 float ambientLight = 0.5f;
 	float3 totalDiffuseLighting = float3( 0.f, 0.f, 0.f );
 	float3 totalSpecularLighting = float3( 0.f, 0.f, 0.f );
 	float specularExponent = RangeMap( glossiness, 0.f, 1.f, 1.f, 32.f );
 	
 	// Sunlight
+	float3 sunColor = c_sunColor.rgb;
+	float sunIntensity = c_sunColor.a;
 	float3 pixelToLightNormal = -c_sunDirection;
 	float3 halfNormal = normalize( pixelToLightNormal + pixelToCameraNormal );
-    float directionalLight = c_sunIntensity * saturate( dot( worldMicroNormal, halfNormal ) );
+    float directionalLight = sunIntensity * saturate( dot( worldMicroNormal, halfNormal ) );
     float4 lightColor = float4( ( ambientLight + directionalLight ).xxx, 1 );
 	
 	// Point Lights
@@ -194,7 +212,7 @@ float4 PixelMain( PixelInput input ) : SV_Target0
     }
     else if( c_debugID == 8 )
     {
-        float directionalLight = c_sunIntensity * saturate( dot( input.worldNormal, -c_sunDirection ) );
+        float directionalLight = sunIntensity * saturate( dot( input.worldNormal, -c_sunDirection ) );
         float4 lightColor = float4( ( ambientLight + directionalLight ).xxx, 1 );
         finalColor.rgb = EncodeXYZtoRGB( lightColor.xyz );
     }

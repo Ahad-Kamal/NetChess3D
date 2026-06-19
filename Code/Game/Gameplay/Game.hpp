@@ -2,6 +2,7 @@
 #include "Game/Framework/GameCommon.hpp"
 #include "Engine/Math/RandomNumberGenerator.hpp"
 #include "Engine/Math/EulerAngles.hpp"
+#include "Engine/Math/Vec4.hpp"
 #include "Engine/Core/Vertex.hpp"
 
 
@@ -76,8 +77,9 @@ public:
 	GameState	m_nextState = GAME_STATE_ATTRACT;
 
 	Vec3 m_sunDirection = Vec3( 3.f, 1.f, -2.f );
-	float m_sunIntensity = 0.85f;
-	float m_ambientIntensity = 0.5f;
+	Vec4 m_sunColor = Vec4( 1.f, 1.f, 1.f, 0.85f );
+	/*float m_sunIntensity = 0.85f;
+	float m_ambientIntensity = 0.5f;*/
 
 private:
 	Vertex m_startVerts[ 3 ];
