@@ -63,7 +63,7 @@ void ChessBoard::Render() const
 
 	g_engine->m_render->RenderSetup( diffuseTexture );
 	Vec3 normalizedLighting = g_game->m_sunDirection.GetNormalized();
-	SetLightConstants( normalizedLighting, g_game->m_sunIntensity, g_game->m_ambientIntensity );
+	SetLightConstants( normalizedLighting, g_game->m_sunColor );
 
 	g_engine->m_render->BindTexture( normalTexture, 1 );
 	g_engine->m_render->BindTexture( nullptr, 2 );

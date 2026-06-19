@@ -1,5 +1,6 @@
 #pragma once
 #include "Engine/Audio/AudioSystem.hpp"
+#include "Engine/Math/Vec4.hpp"
 
 
 //-----------------------------------------------------------------------------------------------
@@ -8,12 +9,26 @@ struct Rgba8;
 class ConstantBuffer;
 
 //-----------------------------------------------------------------------------------------------
+struct Light
+{
+	Vec3 c_position;
+	Vec4 c_color;
+	float c_ambience;
+	float c_minRadius;
+	float c_maxRadius;
+	Vec3 c_fwdDirection;
+	float c_innerConeThreshold;
+	float c_outerConeThreshold;
+	float LIGHT_EMPTY_PADDING;
+};
+
+//-----------------------------------------------------------------------------------------------
 struct LightConstants
 {
+	float c_sunColor[ 4 ];
 	float c_sunDirection[ 3 ];
-	float c_sunIntensity;
-	float c_ambientIntensity;
-	float EMPTY_PADDING[ 3 ];
+	int numLights;
+	Light lights[ 8 ];
 };
 static const int k_lightConstantSlot = 8;
 extern ConstantBuffer* g_lightCBO;
@@ -50,7 +65,7 @@ extern SoundID audio_selectSound;
 extern SoundID audio_testSound;
 
 //-----------------------------------------------------------------------------------------------
-void SetLightConstants( const Vec3& sunDirection, float sunIntensity, float ambientIntensity );
+void SetLightConstants( Vec3 const& sunDirection, Vec4 const& sunColor );
 void CreateLightCBO();
 void DeleteLightCBO();
 
