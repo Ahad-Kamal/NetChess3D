@@ -36,6 +36,7 @@ public:
 
 private:
 	void UpdateStates();
+	void UpdateDearImGui();
 	void UpdateAttractMode( float deltaSeconds );
 	void RenderAttractMode() const;
 

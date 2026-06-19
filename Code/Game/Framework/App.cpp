@@ -91,14 +91,14 @@ void App::Update()
 {
 	g_engine->m_input->BeginFrame();
 
-	if( g_game->m_currentState == GAME_STATE_ATTRACT || g_engine->m_devConsole->IsOpen() || !g_engine->m_input->IsWindowActive() )
+	/*if( g_game->m_currentState == GAME_STATE_ATTRACT || g_engine->m_devConsole->IsOpen() || !g_engine->m_input->IsWindowActive() )
 	{
 		g_engine->m_input->SetCursorMode( CursorMode::POINTER );
 	}
 	else
 	{
 		g_engine->m_input->SetCursorMode( CursorMode::FPS );
-	}
+	}*/
 
 	if( m_pauseNextFrame )
 	{

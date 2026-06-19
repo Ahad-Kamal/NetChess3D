@@ -18,6 +18,7 @@
 #include "Engine/Renderer/Camera.hpp"
 #include "Engine/Renderer/BitmapFont.hpp"
 #include "ChessPieceDefinitions.hpp"
+#include "ThirdParty/DearImGui/imgui.h"
 
 
 //-----------------------------------------------------------------------------------------------
@@ -101,6 +102,8 @@ void Game::Update()
 		return;
 	}
 
+	UpdateDearImGui();
+
 	UpdateNonChessEntities( deltaSeconds );
 	m_player->Update( deltaSeconds );
 	m_chessMatch->Update();
@@ -161,15 +164,23 @@ void Game::UpdateStates()
 		}
 		if( m_nextState == GAME_STATE_PLAY )
 		{
-			
+			g_engine->m_input->SetCursorMode( CursorMode::FPS );
 		}
 		if( m_nextState == GAME_STATE_ATTRACT )
 		{
-			
+			g_engine->m_input->SetCursorMode( CursorMode::POINTER );
 		}
 
 		m_currentState = m_nextState;
 	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void Game::UpdateDearImGui()
+{
+	ImGui::Begin( "New Window" );
+
+	ImGui::End();
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -286,100 +297,70 @@ void Game::UpdateKeyboardInput()
 		return;
 	}
 
-	if( g_engine->m_input->WasKeyJustPressed( '0' ) )
+	InputSystem* input = g_engine->m_input;
+	if( input->WasKeyJustPressed( '0' ) )
 	{
 		g_engine->m_render->SetPerFrameConstants( 0 );
 		m_debugID = 0;
 	}
-	if( g_engine->m_input->WasKeyJustPressed( '1' ) )
+	if( input->WasKeyJustPressed( '1' ) )
 	{
 		g_engine->m_render->SetPerFrameConstants( 1 );
 		m_debugID = 1;
 	}
-	if( g_engine->m_input->WasKeyJustPressed( '2' ) )
+	if( input->WasKeyJustPressed( '2' ) )
 	{
 		g_engine->m_render->SetPerFrameConstants( 2 );
 		m_debugID = 2;
 	}
-	if( g_engine->m_input->WasKeyJustPressed( '3' ) )
+	if( input->WasKeyJustPressed( '3' ) )
 	{
 		g_engine->m_render->SetPerFrameConstants( 3 );
 		m_debugID = 3;
 	}
-	if( g_engine->m_input->WasKeyJustPressed( '4' ) )
+	if( input->WasKeyJustPressed( '4' ) )
 	{
 		g_engine->m_render->SetPerFrameConstants( 4 );
 		m_debugID = 4;
 	}
-	if( g_engine->m_input->WasKeyJustPressed( '5' ) )
+	if( input->WasKeyJustPressed( '5' ) )
 	{
 		g_engine->m_render->SetPerFrameConstants( 5 );
 		m_debugID = 5;
 	}
-	if( g_engine->m_input->WasKeyJustPressed( '6' ) )
+	if( input->WasKeyJustPressed( '6' ) )
 	{
 		g_engine->m_render->SetPerFrameConstants( 6 );
 		m_debugID = 6;
 	}
-	if( g_engine->m_input->WasKeyJustPressed( '7' ) )
+	if( input->WasKeyJustPressed( '7' ) )
 	{
 		g_engine->m_render->SetPerFrameConstants( 7 );
 		m_debugID = 7;
 	}
-	if( g_engine->m_input->WasKeyJustPressed( '8' ) )
+	if( input->WasKeyJustPressed( '8' ) )
 	{
 		g_engine->m_render->SetPerFrameConstants( 8 );
 		m_debugID = 8;
 	}
-	if( g_engine->m_input->WasKeyJustPressed( '9' ) )
+	if( input->WasKeyJustPressed( '9' ) )
 	{
 		g_engine->m_render->SetPerFrameConstants( 9 );
 		m_debugID = 9;
 	}
 
-	/*if( g_engine->m_input->WasKeyJustPressed( '1' ) )
+	if( input->WasKeyJustPressed( KEYCODE_F1 ) )
 	{
-		Vec3 endPosition = m_player->m_position + ( m_player->GetModelToWorldTransform().GetIBasis3D() * 20.f );
-		DebugAddWorldCylinder( Vec3( m_player->m_position ), endPosition,
-			0.0625f, 10.f, Rgba8::YELLOW, Rgba8::YELLOW, DebugRenderMode::X_RAY );
+		CursorMode cursorMode = input->m_cursorState.m_cursorMode;
+		if( cursorMode == CursorMode::FPS )
+		{
+			input->SetCursorMode( CursorMode::POINTER );
+		}
+		else if( cursorMode == CursorMode::POINTER )
+		{
+			input->SetCursorMode( CursorMode::FPS );
+		}
 	}
-
-	if( g_engine->m_input->IsKeyDown( '2' ) )
-	{
-		DebugAddWorldSphere( Vec3( m_player->m_position.x, m_player->m_position.y, 0.f ), 0.5f, 60.f, Rgba8( 150, 75, 0 ), Rgba8( 150, 75, 0 ) );
-	}
-
-	if( g_engine->m_input->WasKeyJustPressed( '3' ) )
-	{
-		Mat44 playerMat = m_player->GetModelToWorldTransform();
-		playerMat.AppendTranslation2D( Vec2( 2.f, 0.f ) );
-		DebugAddWorldWireSphere( playerMat.GetTranslation3D(), 1.f, 5.f, Rgba8::GREEN, Rgba8::RED );
-	}
-
-	if( g_engine->m_input->WasKeyJustPressed( '4' ) )
-	{
-		DebugAddBasis( m_player->GetModelToWorldTransform(), 20.f, 1.f, 0.125f );
-	}
-
-	if( g_engine->m_input->WasKeyJustPressed( '5' ) )
-	{
-		Vec3 position = m_player->GetModelToWorldTransform().GetTranslation3D() + m_player->GetModelToWorldTransform().GetIBasis3D() * 10.f;
-		std::string text = Stringf("Position: %.2f, %.2f, %.2f", m_player->m_position.x, m_player->m_position.y, m_player->m_position.z );
-		DebugAddWorldBillboardText( text, position, 1.f, Vec2( 0.5f, 0.5f ), 5.f, Rgba8::WHITE, Rgba8::RED );
-	}
-
-	if( g_engine->m_input->WasKeyJustPressed( '6' ) )
-	{
-		DebugAddWorldWireCylinder( Vec3( m_player->m_position.x, m_player->m_position.y, m_player->m_position.z - 0.5f ), 
-			Vec3( m_player->m_position.x, m_player->m_position.y, m_player->m_position.z + 0.5f ), 0.5f, 10.f, Rgba8::WHITE, Rgba8::RED );
-	}*/
-
-	/*if( g_engine->m_input->WasKeyJustPressed( '7' ) )
-	{
-		AABB2 textBox = AABB2( 1.f, 770.f, 800.f, 785.f );
-		std::string text = Stringf( "Camera Orientation: %.2f, %.2f, %.2f", m_worldCamera->GetOrientation().m_rollDegrees, m_worldCamera->GetOrientation().m_pitchDegrees, m_worldCamera->GetOrientation().m_yawDegrees );
-		DebugAddScreenText( text, textBox, 15.f, Vec2( 0.f, 1.f ), 5.f );
-	}*/
 }
 
 //-----------------------------------------------------------------------------------------------
