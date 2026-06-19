@@ -52,6 +52,9 @@
     <ClCompile Include="Gameplay\Entities\ChessPiece.cpp">
       <Filter>Gameplay\Entities</Filter>
     </ClCompile>
+    <ClCompile Include="Gameplay\imgui_demo.cpp">
+      <Filter>Gameplay</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Framework\App.hpp">
