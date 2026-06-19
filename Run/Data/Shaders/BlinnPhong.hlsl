@@ -15,6 +15,7 @@ struct PixelInput
 	float4 clipPosition : SV_Position;
 	float4 color : COLOR;
 	float2 uv : TEXCOORD;
+	float3 worldPosition : WORLD_POSITION;
 	float3 worldTangent : TANGENT;
 	float3 worldBitangent : BITANGENT;
 	float3 worldNormal : NORMAL;
@@ -34,6 +35,8 @@ cbuffer CameraConstants : register( b2 )
 	float4x4 c_worldToCameraTransform;	// View transform
 	float4x4 c_cameraToRenderTransform;	// Non-standard transform from game to DirectX conventions
 	float4x4 c_renderToClipTransform;		// Projection transform
+	float3 c_cameraPosition;
+	float CAMERA_EMPTY_PADDING;
 };
 
 //------------------------------------------------------------------------------------------------
@@ -89,6 +92,7 @@ PixelInput VertexMain( VertexInput input )
 	vsOutput.clipPosition = clipPosition;
 	vsOutput.color = input.color;
 	vsOutput.uv = input.uv;
+	vsOutput.worldPosition = worldPosition.xyz;
 	vsOutput.worldTangent = worldTangent;
 	vsOutput.worldBitangent = worldBitangent;
 	vsOutput.worldNormal = worldNormal;
@@ -116,10 +120,14 @@ float4 PixelMain( PixelInput input ) : SV_Target0
 	// Micro normals	
 	float3 tbnMicroNormal = normalize( DecodeRGBtoXYZ( normalTexel.rgb ) );
     float3 worldMicroNormal = mul( tbnMicroNormal, tbnToWorld );	
+	float3 pixelToCameraNormal = normalize( c_cameraPosition - input.worldPosition );
 	
 	// Lighting
     float ambientLight = c_ambientIntensity;
-    float directionalLight = c_sunIntensity * saturate( dot( worldMicroNormal, -c_sunDirection ) );
+	//float directionalLight = c_sunIntensity * saturate( dot( worldMicroNormal, -c_sunDirection ) );
+	float3 pixelToLightNormal = -c_sunDirection;
+	float3 halfNormal = normalize( pixelToLightNormal + pixelToCameraNormal );
+    float directionalLight = c_sunIntensity * saturate( dot( worldMicroNormal, halfNormal ) );
     float4 lightColor = float4( ( ambientLight + directionalLight ).xxx, 1 );
 	
     // Final Color
