@@ -60,13 +60,14 @@ void ChessBoard::Render() const
 {
 	Texture* diffuseTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/Woodfloor_d.png" );
 	Texture* normalTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/Woodfloor_n.png" );
-	g_engine->m_render->RenderSetup( diffuseTexture );
 
-	g_engine->m_render->BindTexture( normalTexture, 1 );
+	g_engine->m_render->RenderSetup( diffuseTexture );
 	Vec3 normalizedLighting = g_game->m_sunDirection.GetNormalized();
 	SetLightConstants( normalizedLighting, g_game->m_sunIntensity, g_game->m_ambientIntensity );
+
+	g_engine->m_render->BindTexture( normalTexture, 1 );
+	g_engine->m_render->BindTexture( nullptr, 2 );
 	g_engine->m_render->DrawVertexArray( m_vertexes, m_indexes );
-	g_engine->m_render->BindTexture( nullptr, 1 );
 
 	for( unsigned int pieceIndex = 0; pieceIndex < m_p1ChessPieces.size(); pieceIndex++ )
 	{
@@ -82,6 +83,8 @@ void ChessBoard::Render() const
 			m_p2ChessPieces[ pieceIndex ]->Render();
 		}
 	}
+
+	g_engine->m_render->BindDefaultTextureToAll();
 }
 
 //-----------------------------------------------------------------------------------------------

@@ -58,10 +58,12 @@ cbuffer LightConstants : register( b8 )
 //------------------------------------------------------------------------------------------------
 Texture2D diffuseTexture : register( t0 );
 Texture2D normalTexture : register( t1 );
+Texture2D specGlossEmitTexture : register( t2 );
 
 //------------------------------------------------------------------------------------------------
 SamplerState diffuseSampler : register( s0 );
 SamplerState normalSampler : register( s1 );
+SamplerState specGlossEmitSampler : register( s2 );
 
 //-----------------------------------------------------------------------------------------------
 float3 EncodeXYZtoRGB( float3 xyzInput )
@@ -105,6 +107,10 @@ float4 PixelMain( PixelInput input ) : SV_Target0
 	// Get samples
 	float4 diffuseTexel = diffuseTexture.Sample( diffuseSampler, input.uv );
     float4 normalTexel = normalTexture.Sample( normalSampler, input.uv );
+	float4 specGlossEmitTexel = specGlossEmitTexture.Sample( specGlossEmitSampler, input.uv );
+	float specularity = specGlossEmitTexel.r;
+	float glossiness = specGlossEmitTexel.g;
+	float emissive = specGlossEmitTexel.b;
 	
 	// Diffuse color
 	float4 surfaceColor = input.color;
@@ -120,11 +126,12 @@ float4 PixelMain( PixelInput input ) : SV_Target0
 	// Micro normals	
 	float3 tbnMicroNormal = normalize( DecodeRGBtoXYZ( normalTexel.rgb ) );
     float3 worldMicroNormal = mul( tbnMicroNormal, tbnToWorld );	
-	float3 pixelToCameraNormal = normalize( c_cameraPosition - input.worldPosition );
 	
 	// Lighting
+	float3 pixelToCameraNormal = normalize( c_cameraPosition - input.worldPosition );
     float ambientLight = c_ambientIntensity;
-	//float directionalLight = c_sunIntensity * saturate( dot( worldMicroNormal, -c_sunDirection ) );
+	
+	// Sunlight
 	float3 pixelToLightNormal = -c_sunDirection;
 	float3 halfNormal = normalize( pixelToLightNormal + pixelToCameraNormal );
     float directionalLight = c_sunIntensity * saturate( dot( worldMicroNormal, halfNormal ) );

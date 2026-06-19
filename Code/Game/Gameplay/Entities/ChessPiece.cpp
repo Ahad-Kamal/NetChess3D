@@ -104,12 +104,14 @@ void ChessPiece::Render() const
 	//Texture* texture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/Test_StbiFlippedAndOpenGL.png" );
 	Texture* diffuseTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/Bricks_d.png" );
 	Texture* normalTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/Bricks_n.png" );
+	Texture* specGlossEmitTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/Bricks_sge.png" );
 
 	g_engine->m_render->RenderSetup( diffuseTexture, BlendMode::OPAQUE, GetModelToWorldTransform(), m_color );
 	Vec3 normalizedLighting = g_game->m_sunDirection.GetNormalized();
 	SetLightConstants( normalizedLighting, g_game->m_sunIntensity, g_game->m_ambientIntensity );
 
 	g_engine->m_render->BindTexture( normalTexture, 1 );
+	g_engine->m_render->BindTexture( specGlossEmitTexture, 2 );
 	if( m_team == TEAM_PLAYER_1 )
 	{
 		g_engine->m_render->DrawVertexArray( m_vertexes, m_indexes, m_definition->GetVertexBufferP1(), m_definition->GetIndexBufferP1() );
@@ -118,7 +120,6 @@ void ChessPiece::Render() const
 	{
 		g_engine->m_render->DrawVertexArray( m_vertexes, m_indexes, m_definition->GetVertexBufferP2(), m_definition->GetIndexBufferP2() );
 	}
-	g_engine->m_render->BindTexture( nullptr, 1 );
 }
 
 //-----------------------------------------------------------------------------------------------
