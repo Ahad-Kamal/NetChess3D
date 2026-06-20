@@ -12,7 +12,7 @@ ChessBoard::ChessBoard( ChessMatch* owner )
 {
 	m_boardBox = AABB3( Vec3(), Vec3( 8.5f, 8.5f, 1.f ) );
 	m_boardBox.Translate( Vec3( -0.25f, -0.25f, -1.10f ) );
-	AddVertsForCube( m_vertexes, m_indexes, m_boardBox, Rgba8( 110, 85, 0 ) );
+	AddVertsForCube( m_vertexes, m_indexes, m_boardBox, Rgba8( 110, 85, 0 ), AABB2( 0.f, 0.f, 3.f, 1.f ) );
 
 	for( int xTileIndex = 0; xTileIndex < 8; xTileIndex++ )
 	{
@@ -58,15 +58,16 @@ void ChessBoard::Update()
 //-----------------------------------------------------------------------------------------------
 void ChessBoard::Render() const
 {
-	Texture* diffuseTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/Woodfloor_d.png" );
-	Texture* normalTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/Woodfloor_n.png" );
+	Texture* diffuseTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/FunkyBricks_d.png" );
+	Texture* normalTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/FunkyBricks_n.png" );
+	Texture* specGlossEmitTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/FunkyBricks_sge.png" );
 
 	g_engine->m_render->RenderSetup( diffuseTexture );
 	Vec3 normalizedLighting = g_game->m_sunDirection.GetNormalized();
 	SetLightConstants( normalizedLighting, g_game->m_sunColor );
 
 	g_engine->m_render->BindTexture( normalTexture, 1 );
-	g_engine->m_render->BindTexture( nullptr, 2 );
+	g_engine->m_render->BindTexture( specGlossEmitTexture, 2 );
 	g_engine->m_render->DrawVertexArray( m_vertexes, m_indexes );
 
 	for( unsigned int pieceIndex = 0; pieceIndex < m_p1ChessPieces.size(); pieceIndex++ )

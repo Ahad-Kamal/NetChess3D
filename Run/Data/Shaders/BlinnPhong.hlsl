@@ -171,8 +171,8 @@ float4 PixelMain( PixelInput input ) : SV_Target0
 	float sunIntensity = c_sunColor.a;
 	float3 pixelToLightNormal = -c_sunDirection;
 	float3 halfNormal = normalize( pixelToLightNormal + pixelToCameraNormal );
-    float directionalLight = sunIntensity * saturate( dot( worldMicroNormal, halfNormal ) );
-    float4 lightColor = float4( ( ambientLight + directionalLight ).xxx, 1 );
+    float sunlightStrength = sunIntensity * saturate( dot( worldMicroNormal, halfNormal ) );
+    float4 lightColor = float4( ( ambientLight + sunlightStrength ) * sunColor, 1 );
 	
 	// Point Lights
 	
