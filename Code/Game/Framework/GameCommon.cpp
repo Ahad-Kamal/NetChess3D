@@ -13,7 +13,7 @@ SoundID audio_testSound;
 ConstantBuffer* g_lightCBO = nullptr;
 
 //-----------------------------------------------------------------------------------------------
-void SetLightConstants( Vec3 const& sunDirection, Vec4 const& sunColor )
+void SetLightConstants( Vec3 const& sunDirection, Vec4 const& sunColor, std::vector<Light> const& lights )
 {
 	LightConstants lightConstants;
 	lightConstants.c_sunDirection[ 0 ] = sunDirection.x;
@@ -23,7 +23,14 @@ void SetLightConstants( Vec3 const& sunDirection, Vec4 const& sunColor )
 	lightConstants.c_sunColor[ 1 ] = sunColor.y;
 	lightConstants.c_sunColor[ 2 ] = sunColor.z;
 	lightConstants.c_sunColor[ 3 ] = sunColor.w;
-	//lightConstants.c_ambientIntensity = ambientIntensity;
+
+	int numLights = static_cast<int>( lights.size() );
+	lightConstants.c_numLights = numLights;
+	for( int lightIndex = 0; lightIndex < numLights; lightIndex++ )
+	{
+		lightConstants.c_lights[ lightIndex ] = lights[ lightIndex ];
+	}
+
 	g_engine->m_render->CopyCPUToGPU( &lightConstants, sizeof( LightConstants ), g_lightCBO );
 	g_engine->m_render->BindConstantBuffer( k_lightConstantSlot, g_lightCBO );
 }

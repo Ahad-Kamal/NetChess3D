@@ -11,15 +11,15 @@ class ConstantBuffer;
 //-----------------------------------------------------------------------------------------------
 struct Light
 {
-	Vec3 c_position;
 	Vec4 c_color;
+	Vec3 c_position;
+	float LIGHT_EMPTY_PADDING0;
+	Vec3 c_fwdDirection;
 	float c_ambience;
 	float c_minRadius;
 	float c_maxRadius;
-	Vec3 c_fwdDirection;
 	float c_innerConeThreshold;
 	float c_outerConeThreshold;
-	float LIGHT_EMPTY_PADDING;
 };
 
 //-----------------------------------------------------------------------------------------------
@@ -27,8 +27,8 @@ struct LightConstants
 {
 	float c_sunColor[ 4 ];
 	float c_sunDirection[ 3 ];
-	int numLights;
-	Light lights[ 8 ];
+	int c_numLights;
+	Light c_lights[ 8 ];
 };
 static const int k_lightConstantSlot = 8;
 extern ConstantBuffer* g_lightCBO;
@@ -65,7 +65,7 @@ extern SoundID audio_selectSound;
 extern SoundID audio_testSound;
 
 //-----------------------------------------------------------------------------------------------
-void SetLightConstants( Vec3 const& sunDirection, Vec4 const& sunColor );
+void SetLightConstants( Vec3 const& sunDirection, Vec4 const& sunColor, std::vector<Light> const& lights );
 void CreateLightCBO();
 void DeleteLightCBO();
 

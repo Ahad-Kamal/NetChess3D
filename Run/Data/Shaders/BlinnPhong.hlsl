@@ -24,15 +24,16 @@ struct PixelInput
 //-----------------------------------------------------------------------------------------------
 struct Light
 {
-    float3 c_position;
     float4 c_color;
+    float3 c_position;
+    float LIGHT_EMPTY_PADDING0;
+    float3 c_fwdDirection;
     float c_ambience;
     float c_minRadius;
     float c_maxRadius;
-    float3 c_fwdDirection;
     float c_innerConeThreshold;
     float c_outerConeThreshold;
-    float LIGHT_EMPTY_PADDING;
+	float LIGHT_EMPTY_PADDING1;
 };
 
 //------------------------------------------------------------------------------------------------
@@ -95,19 +96,10 @@ float3 DecodeRGBtoXYZ( float3 rgbInput )
 //-----------------------------------------------------------------------------------------------
 float RangeMap( float inValue, float inStart, float inEnd, float outStart, float outEnd )
 {
-	if( inStart == inEnd )
-	{
-		return 0.5f;		  
-	}
-	
-	float numerator = inValue - inStart;
-	float denominator = 1 / ( inEnd - inStart );
-    float valueFromZeroToOne = numerator * denominator;
-	
+    float valueFromZeroToOne = ( inValue - inStart ) / ( inEnd - inStart );
     float outValue = outStart + valueFromZeroToOne * ( outEnd - outStart );
     return outValue;
 }
-
 //------------------------------------------------------------------------------------------------
 PixelInput VertexMain( VertexInput input )
 {
@@ -149,6 +141,7 @@ float4 PixelMain( PixelInput input ) : SV_Target0
 	float4 diffuseColor = diffuseTexel * surfaceColor * modelColor;
 
 	// TBN to World
+	float3 worldPosition = input.worldPosition;
     float3 worldTangent = normalize( input.worldTangent );
     float3 worldBitangent = normalize( input.worldBitangent );
     float3 worldNormal = normalize( input.worldNormal );
@@ -159,7 +152,7 @@ float4 PixelMain( PixelInput input ) : SV_Target0
     float3 worldMicroNormal = mul( tbnMicroNormal, tbnToWorld );	
 	
 	// Lighting Setup
-	float3 pixelToCameraNormal = normalize( c_cameraPosition - input.worldPosition );
+	float3 pixelToCameraNormal = normalize( c_cameraPosition - worldPosition );
     //float ambientLight = c_ambientIntensity;
 	 float ambientLight = 0.5f;
 	float3 totalDiffuseLighting = float3( 0.f, 0.f, 0.f );
@@ -181,8 +174,28 @@ float4 PixelMain( PixelInput input ) : SV_Target0
 	totalSpecularLighting += sunColor * sunSpecularStrength;
     float4 lightColor = float4( ( ambientLight + sunlightStrength ) * sunColor, 1 );
 	
+	int numLights = min( c_numLights, MAX_LIGHTS );
 	// Point Lights and Spotlights
-	
+	for( int lightIndex = 0; lightIndex < numLights; lightIndex++ )
+	{
+		float3 lightPosition = c_lights[ lightIndex ].c_position;
+		float4 lightColor = c_lights[ lightIndex ].c_color;
+		float ambience = c_lights[ lightIndex ].c_ambience;
+		float minRadius = c_lights[ lightIndex ].c_minRadius;
+		float maxRadius = c_lights[ lightIndex ].c_maxRadius;
+		float3 fwdDirection = c_lights[ lightIndex ].c_fwdDirection;
+		float innerConeThreshold = c_lights[ lightIndex ].c_innerConeThreshold;
+		float outerConeThreshold = c_lights[ lightIndex ].c_outerConeThreshold;
+		
+		float3 lightToPos = worldPosition - lightPosition;
+		float lightToPosDistance = length( lightToPos );
+		float attenuationMultiplier = saturate( RangeMap( lightToPosDistance, minRadius, maxRadius, 1.f, 0.f ) );
+		float dirDotFwdValue = saturate( dot( lightToPos, fwdDirection ) );
+		float penumbraMultiplier = saturate( RangeMap( dirDotFwdValue, innerConeThreshold, outerConeThreshold, 1.f, 0.f ) );
+		
+		float lightIntensity = attenuationMultiplier * penumbraMultiplier * lightColor.a;
+		totalDiffuseLighting += lightColor.rgb * lightIntensity;
+	}
 	
     // Final Color
 	float3 finalColorRGB = ( diffuseColor.rgb * saturate( totalDiffuseLighting ) ) + ( lightColor.rgb * saturate( totalSpecularLighting ) ) + emissiveLighting;
