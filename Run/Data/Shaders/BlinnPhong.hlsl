@@ -99,6 +99,15 @@ float RangeMap( float inValue, float inStart, float inEnd, float outStart, float
     float outValue = outStart + valueFromZeroToOne * ( outEnd - outStart );
     return outValue;
 }
+
+//-----------------------------------------------------------------------------------------------
+float SmoothStep3( float t )
+{
+    float partC = 3 * ( t * t ) * ( 1 - t );
+    float partD = t * t * t;
+    return partC + partD;
+}
+
 //------------------------------------------------------------------------------------------------
 PixelInput VertexMain( VertexInput input )
 {
@@ -190,10 +199,13 @@ float4 PixelMain( PixelInput input ) : SV_Target0
 		float3 pixelToLight = lightPosition - worldPosition;
 		float3 pixelToLightNormal = normalize( pixelToLight );
 		float3 lightToPixelNormal = -pixelToLightNormal;
+		
 		float pixelToLightDistance = length( pixelToLight );
 		float attenuationMultiplier = saturate( RangeMap( pixelToLightDistance, minRadius, maxRadius, 1.f, 0.f ) );
+		attenuationMultiplier = SmoothStep3( attenuationMultiplier );
 		float dirDotFwdValue = saturate( dot( lightToPixelNormal, fwdDirection ) );
 		float penumbraMultiplier = saturate( RangeMap( dirDotFwdValue, innerConeThreshold, outerConeThreshold, 1.f, 0.f ) );
+		penumbraMultiplier = SmoothStep3( penumbraMultiplier );
 		
 		float lightIntensity = attenuationMultiplier * penumbraMultiplier * lightColor.a;
 		totalDiffuseLighting += lightColor.rgb * lightIntensity;
@@ -202,6 +214,7 @@ float4 PixelMain( PixelInput input ) : SV_Target0
 		float3 lightHalfNormal = normalize( pixelToLightNormal + pixelToCameraNormal );
 		float lightSpecularDotProduct = saturate( dot( worldMicroNormal, lightHalfNormal ) );
 		float lightSpecularStrength = lightColor.a * glossiness * pow( lightSpecularDotProduct, specularExponent );
+		
 		lightSpecularStrength *= attenuationMultiplier * penumbraMultiplier;
 		totalSpecularLighting += lightColor.rgb * lightSpecularStrength;
 	}
