@@ -48,8 +48,10 @@ void Game::Startup()
 	Shader* blinnPhongShader = g_engine->m_render->CreateOrGetShader( "Data/Shaders/BlinnPhong", VertexType::VERTEX_PCUTBN );
 	g_engine->m_render->BindShader( blinnPhongShader );
 
+	g_engine->m_render->ChangeSamplerMode( SamplerMode::BILINEAR_WRAP );
+
 	CreateLightCBO();
-	SetLightConstants( Vec3(), Vec4() );
+	SetLightConstants( Vec3(), Vec4( 1.f, 1.f, 1.f, 1.f ) );
 	g_engine->m_render->SetPerFrameConstants( 0 );
 
 	m_worldCamera = new Camera();
@@ -289,7 +291,7 @@ void Game::RenderNonChessEntities() const
 	g_engine->m_render->BeginCamera( *m_worldCamera );
 	g_engine->m_render->BindTexture( nullptr );
 	//m_grid->Render();
-	SetLightConstants( Vec3(), Vec4() );
+	SetLightConstants( Vec3(), Vec4( 1.f, 1.f, 1.f, 1.f ) );
 	m_testObj->Render();
 	g_engine->m_render->EndCamera( *m_worldCamera );
 }
