@@ -158,28 +158,36 @@ float4 PixelMain( PixelInput input ) : SV_Target0
 	float3 tbnMicroNormal = normalize( DecodeRGBtoXYZ( normalTexel.rgb ) );
     float3 worldMicroNormal = mul( tbnMicroNormal, tbnToWorld );	
 	
-	// Lighting
+	// Lighting Setup
 	float3 pixelToCameraNormal = normalize( c_cameraPosition - input.worldPosition );
     //float ambientLight = c_ambientIntensity;
 	 float ambientLight = 0.5f;
 	float3 totalDiffuseLighting = float3( 0.f, 0.f, 0.f );
 	float3 totalSpecularLighting = float3( 0.f, 0.f, 0.f );
 	float specularExponent = RangeMap( glossiness, 0.f, 1.f, 1.f, 32.f );
+	float3 emissiveLighting = emissive * diffuseTexel.rgb;
 	
-	// Sunlight
+	// Sunlight (Diffuse)
 	float3 sunColor = c_sunColor.rgb;
 	float sunIntensity = c_sunColor.a;
 	float3 pixelToLightNormal = -c_sunDirection;
+	float sunlightStrength = sunIntensity * saturate( dot( worldMicroNormal, pixelToLightNormal ) );
+	totalDiffuseLighting += sunColor * sunlightStrength;
+	
+	// Sunlight (Specular)
 	float3 halfNormal = normalize( pixelToLightNormal + pixelToCameraNormal );
-    float sunlightStrength = sunIntensity * saturate( dot( worldMicroNormal, halfNormal ) );
+    float sunSpecularDotProduct = saturate( dot( worldMicroNormal, halfNormal ) );
+	float sunSpecularStrength = sunIntensity * glossiness * pow( sunSpecularDotProduct, specularExponent );
+	totalSpecularLighting += sunColor * sunSpecularStrength;
     float4 lightColor = float4( ( ambientLight + sunlightStrength ) * sunColor, 1 );
 	
-	// Point Lights
+	// Point Lights and Spotlights
 	
-	// Spotlights
 	
     // Final Color
-    float4 finalColor = diffuseColor * lightColor;
+	float3 finalColorRGB = ( diffuseColor.rgb * saturate( totalDiffuseLighting ) ) + ( lightColor.rgb * saturate( totalSpecularLighting ) ) + emissiveLighting;
+    float4 finalColor = float4( finalColorRGB, diffuseColor.a );
+	clip( finalColor.a - 0.01f );	
 	
 	// Debug modes
 	if( c_debugID == 1 )
@@ -221,6 +229,5 @@ float4 PixelMain( PixelInput input ) : SV_Target0
         finalColor.rgb = EncodeXYZtoRGB( lightColor.xyz );
     }
 	
-	clip( finalColor.a - 0.01f );
     return finalColor;
 }
