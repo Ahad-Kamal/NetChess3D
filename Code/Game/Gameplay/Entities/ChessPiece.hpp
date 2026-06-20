@@ -2,6 +2,7 @@
 #include "Engine/Core/VertexUtils.hpp"
 #include "Game/Gameplay/ChessPieceDefinitions.hpp"
 #include "Engine/Math/EulerAngles.hpp"
+#include "Engine/Math/RaycastUtils.hpp"
 
 
 //-----------------------------------------------------------------------------------------------
@@ -41,6 +42,8 @@ public:
 	static bool CheckMoveForKing( ChessPiece* king, IntVec2 currentCoord, IntVec2 coordToMoveTo );
 
 	static ChessTeam GetTeamFromChar( char pieceChar );
+
+	RaycastResult3D RaycastVsMe( Vec3 const& rayStartPos, Vec3 const& rayFwdNormal, float rayMaxLength );
 
 public:
 	ChessTeam m_team = TEAM_INAVLID;

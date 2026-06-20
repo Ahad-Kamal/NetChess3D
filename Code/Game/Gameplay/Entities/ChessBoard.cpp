@@ -362,14 +362,64 @@ void ChessBoard::SetPiecesOnBoard( std::string const& boardString )
 RaycastResult3D ChessBoard::RaycastVsBoard( Vec3 const& rayStartPos, Vec3 const& rayFwdNormal, float rayMaxLength )
 {
 	AABB3 tileBox = AABB3( Vec3( 0.f, 0.f, -0.1f ), Vec3( 8.f, 8.f, 0.f ) );
-	RaycastResult3D raycast = RaycastVsAABB3D( rayStartPos, rayFwdNormal, rayMaxLength, tileBox );
-	if( raycast.m_didImpact )
+	RaycastResult3D boardRaycast = RaycastVsAABB3D( rayStartPos, rayFwdNormal, rayMaxLength, tileBox );
+	if( boardRaycast.m_didImpact )
 	{
-		raycast.m_impactPos.x = GetClamped( raycast.m_impactPos.x, 0.02f, 7.98f );
-		raycast.m_impactPos.y = GetClamped( raycast.m_impactPos.y, 0.02f, 7.98f );
+		boardRaycast.m_impactPos.x = GetClamped( boardRaycast.m_impactPos.x, 0.02f, 7.98f );
+		boardRaycast.m_impactPos.y = GetClamped( boardRaycast.m_impactPos.y, 0.02f, 7.98f );
+	}
+	else
+	{
+		boardRaycast.m_implactDist = FLT_MAX;
 	}
 
-	return raycast;
+	RaycastResult3D pieceRaycast = RaycastVsPieces( rayStartPos, rayFwdNormal, rayMaxLength );
+	if( pieceRaycast.m_didImpact )
+	{
+		pieceRaycast.m_impactPos.x = GetClamped( pieceRaycast.m_impactPos.x, 0.02f, 7.98f );
+		pieceRaycast.m_impactPos.y = GetClamped( pieceRaycast.m_impactPos.y, 0.02f, 7.98f );
+	}
+
+	if( pieceRaycast.m_didImpact && pieceRaycast.m_implactDist < boardRaycast.m_implactDist )
+	{
+		return pieceRaycast;
+	}
+
+	return boardRaycast;
+}
+
+//-----------------------------------------------------------------------------------------------
+RaycastResult3D ChessBoard::RaycastVsPieces( Vec3 const& rayStartPos, Vec3 const& rayFwdNormal, float rayMaxLength )
+{
+	RaycastResult3D result = RaycastResult3D( rayStartPos, rayFwdNormal, rayMaxLength );
+	std::vector<RaycastResult3D> raycastResults;
+	raycastResults.resize( m_piecesOnBoard.size() );
+
+	for( unsigned int pieceIndex = 0; pieceIndex < m_piecesOnBoard.size(); pieceIndex++ )
+	{
+		ChessPiece* piece = m_piecesOnBoard[ pieceIndex ];
+		if( !piece )
+		{
+			continue;
+		}
+
+		raycastResults[ pieceIndex ] = piece->RaycastVsMe( rayStartPos, rayFwdNormal, rayMaxLength );
+
+		RaycastResult3D* raycast = &raycastResults[ pieceIndex ];
+		if( !result.m_didImpact && raycast->m_didImpact )
+		{
+			result = *raycast;
+		}
+		else if( result.m_didImpact && raycast->m_didImpact )
+		{
+			if( result.m_implactDist > raycast->m_implactDist )
+			{
+				result = *raycast;
+			}
+		}
+	}
+
+	return result;
 }
 
 //-----------------------------------------------------------------------------------------------
