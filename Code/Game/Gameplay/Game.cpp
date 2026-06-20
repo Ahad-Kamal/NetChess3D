@@ -51,7 +51,8 @@ void Game::Startup()
 	g_engine->m_render->ChangeSamplerMode( SamplerMode::BILINEAR_WRAP );
 
 	CreateLightCBO();
-	SetLightConstants( Vec3(), Vec4( 1.f, 1.f, 1.f, 1.f ) );
+	CreateLights();
+	SetLightConstants( Vec3(), Vec4( 1.f, 1.f, 1.f, 1.f ), m_lights );
 	g_engine->m_render->SetPerFrameConstants( 0 );
 
 	m_worldCamera = new Camera();
@@ -294,7 +295,7 @@ void Game::RenderNonChessEntities() const
 	g_engine->m_render->BeginCamera( *m_worldCamera );
 	g_engine->m_render->BindTexture( nullptr );
 	//m_grid->Render();
-	SetLightConstants( Vec3(), Vec4( 1.f, 1.f, 1.f, 1.f ) );
+	SetLightConstants( Vec3(), Vec4( 1.f, 1.f, 1.f, 1.f ), m_lights );
 	m_testObj->Render();
 	g_engine->m_render->EndCamera( *m_worldCamera );
 }
@@ -447,7 +448,7 @@ void Game::AddDebugObjects()
 	//CreateGrid();
 
 	// World Basis
-	DebugAddWorldBasis( Mat44(), -1.f, 0.05f, 1.f );
+	//DebugAddWorldBasis( Mat44(), -1.f, 0.05f, 1.f );
 
 	//// X axis text
 	//Mat44 xMatrix = Mat44();
@@ -499,6 +500,22 @@ void Game::AddControlsToDevConsole()
 	g_engine->m_devConsole->AddLine( DevConsole::INFO_MINOR, " Pause: P" );
 	g_engine->m_devConsole->AddLine( DevConsole::INFO_MINOR, " Step Frame: O" );
 	g_engine->m_devConsole->AddLine( DevConsole::INFO_MINOR, " Slow motion: T" );
+}
+
+//-----------------------------------------------------------------------------------------------
+void Game::CreateLights()
+{
+	Light newPointLight;
+	newPointLight.c_position = Vec3( 0.f, 0.f, 1.f );
+	newPointLight.c_color = Vec4( 1.f, 1.f, 1.f, 1.f );
+	newPointLight.c_ambience = 0.5f;
+	newPointLight.c_minRadius = 0.1f;
+	newPointLight.c_maxRadius = 1.5f;
+	newPointLight.c_fwdDirection = Vec3( 1.f, 0.f, 0.f );
+	newPointLight.c_innerConeThreshold = -2.f;
+	newPointLight.c_outerConeThreshold = -3.f;
+
+	m_lights.push_back( newPointLight );
 }
 
 //-----------------------------------------------------------------------------------------------

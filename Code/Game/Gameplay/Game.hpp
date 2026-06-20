@@ -57,6 +57,7 @@ private:
 	void AddCommandsToDevConsole();
 	void AddControlsToDevConsole();
 
+	void CreateLights();
 	void CreateCube( Prop* cube );
 	void CreateGrid();
 	void ObjTesting();
@@ -81,10 +82,13 @@ public:
 	/*float m_sunIntensity = 0.85f;
 	float m_ambientIntensity = 0.5f;*/
 
+	std::vector<Light> m_lights;
+
 private:
 	Vertex m_startVerts[ 3 ];
 	float m_startAlpha = 255.f;
 	float m_time = 0.f;
+
 	int m_debugID = 0;;
 	Rgba8 m_clearColor = Rgba8( 0, 0, 0, 1 );
 	SoundPlaybackID m_music;
