@@ -153,6 +153,12 @@ void ChessMatch::GetPiecesOnRow( std::string& rowString, int rowNumber )
 }
 
 //-----------------------------------------------------------------------------------------------
+ChessBoard* ChessMatch::GetBoard()
+{
+	return m_chessBoard;
+}
+
+//-----------------------------------------------------------------------------------------------
 IntVec2 ChessMatch::ConvertChessCoordToIntCoord( std::string const& chessCoord )
 {
 	char letter = chessCoord[ 0 ];

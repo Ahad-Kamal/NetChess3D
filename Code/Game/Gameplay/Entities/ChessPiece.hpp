@@ -1,6 +1,7 @@
 #pragma once
-#include "Engine/Core/VertexUtils.hpp"
 #include "Game/Gameplay/ChessPieceDefinitions.hpp"
+//#include "Game/Gameplay/Entities/ChessPlayer.hpp"
+#include "Engine/Core/VertexUtils.hpp"
 #include "Engine/Math/EulerAngles.hpp"
 #include "Engine/Math/RaycastUtils.hpp"
 
@@ -22,6 +23,7 @@ class ChessPiece
 {
 public:
 	ChessPiece( ChessPieceDefinition* definition, ChessTeam player, ChessBoard* board );
+	ChessPiece() = default;
 	~ChessPiece();
 
 	void Update();

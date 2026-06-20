@@ -1,5 +1,6 @@
 #pragma once
 #include "Game/Gameplay/Entity.hpp"
+#include "Game/Gameplay/Entities/ChessPiece.hpp"
 
 
 //-----------------------------------------------------------------------------------------------
@@ -28,6 +29,12 @@ public:
 	void CameraControlsKeyboard( float deltaSeconds );
 	void CameraControlsController( float deltaSeconds );
 
+	void MouseControls();
+
+public:
+	bool m_hasSelected = false;
+
 private:
 	CameraMode m_cameraMode = CameraMode::FREE;
+	ChessPiece m_selectedPiece;
 };

@@ -40,6 +40,9 @@ private:
 protected:
 	ChessMatch* m_owner;
 
+public:
+	IntVec2 m_hitTile;
+
 private:
 	std::vector<ChessPiece*> m_piecesOnBoard;
 	std::vector<ChessPiece*> m_p1ChessPieces;
@@ -49,5 +52,4 @@ private:
 	IndexList m_indexes;
 
 	AABB3 m_boardBox;
-	IntVec2 m_hitTile;
 };
