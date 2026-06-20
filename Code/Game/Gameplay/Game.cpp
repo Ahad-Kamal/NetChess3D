@@ -45,8 +45,8 @@ void Game::Startup()
 	g_game = this;
 	m_gameClock = new Clock( Clock::GetSystemClock() );
 
-	Shader* blinnPhongShader = g_engine->m_render->CreateOrGetShader( "Data/Shaders/BlinnPhong", VertexType::VERTEX_PCUTBN );
-	g_engine->m_render->BindShader( blinnPhongShader );
+	//Shader* blinnPhongShader = g_engine->m_render->CreateOrGetShader( "Data/Shaders/BlinnPhong", VertexType::VERTEX_PCUTBN );
+	//g_engine->m_render->BindShader( blinnPhongShader );
 
 	g_engine->m_render->ChangeSamplerMode( SamplerMode::BILINEAR_WRAP );
 
@@ -121,6 +121,9 @@ void Game::Update()
 //-----------------------------------------------------------------------------------------------
 void Game::Render() const
 {
+	Renderer* renderer = g_engine->m_render;
+	renderer->BindShader( renderer->GetDefaultShader() );
+
 	if( m_currentState == GAME_STATE_ATTRACT )
 	{
 		RenderAttractMode();
@@ -132,10 +135,10 @@ void Game::Render() const
 		return;
 	}
 
-	Shader* blinnPhongShader = g_engine->m_render->CreateOrGetShader( "Data/Shaders/BlinnPhong", VertexType::VERTEX_PCUTBN );
-	g_engine->m_render->BindShader( blinnPhongShader );
-
 	RenderNonChessEntities();
+
+	Shader* blinnPhongShader = renderer->CreateOrGetShader( "Data/Shaders/BlinnPhong", VertexType::VERTEX_PCUTBN );
+	renderer->BindShader( blinnPhongShader );
 	m_chessMatch->Render();
 }
 
