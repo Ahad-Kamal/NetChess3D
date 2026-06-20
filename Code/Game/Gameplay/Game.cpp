@@ -255,7 +255,7 @@ void Game::UpdateNonChessEntities( float deltaSeconds )
 		m_startAlpha = 127.5f * cosf( m_time * 2.0f ) + 127.5f;
 	}
 
-	AABB2 debugBox = AABB2( 1.f, 780.f, 1600.f, 795.f );
+	AABB2 debugBox = AABB2( 1.f, 785.f, 1600.f, 795.f );
 	std::string debugText;
 	switch( m_debugID )
 	{
@@ -272,8 +272,8 @@ void Game::UpdateNonChessEntities( float deltaSeconds )
 	}
 	DebugAddScreenText( debugText, debugBox, 20.f, Vec2( 0.f, 1.f ), 0.f );
 
-	AABB2 guiTextBox = AABB2( 1.f, 760.f, 1600.f, 775.f );
-	std::string guiText = "Press F1 to toggle GUI";
+	AABB2 guiTextBox = AABB2( 1.f, 770.f, 1600.f, 780.f );
+	std::string guiText = "Press F1 to toggle GUI; Press F4 to toggle camera Mode";
 	DebugAddScreenText( guiText, guiTextBox, 20.f, Vec2( 0.f, 1.f ), 0.f );
 
 	/*AABB2 positionBox = AABB2( 1.f, 784.f, 800.f, 799.f );
@@ -372,6 +372,36 @@ void Game::UpdateKeyboardInput()
 			m_showGUI = false;
 			input->SetCursorMode( CursorMode::FPS );
 		}
+	}
+
+	if( g_engine->m_input->WasKeyJustPressed( KEYCODE_F2 ) )
+	{
+		m_sunDirection.x -= 1.f;
+		AABB2 textBox = AABB2( 1.f, 755.f, 800.f, 765.f );
+		std::string text = Stringf( "Sun Direction X: %0.f", m_sunDirection.x );
+		DebugAddScreenText( text, textBox, 10.f, Vec2( 0.f, 1.f ), 2.f );
+	}
+	if( g_engine->m_input->WasKeyJustPressed( KEYCODE_F3 ) )
+	{
+		m_sunDirection.x += 1.f;
+		AABB2 textBox = AABB2( 1.f, 755.f, 800.f, 765.f );
+		std::string text = Stringf( "Sun Direction X: %0.f", m_sunDirection.x );
+		DebugAddScreenText( text, textBox, 10.f, Vec2( 0.f, 1.f ), 2.f );
+	}
+
+	if( g_engine->m_input->WasKeyJustPressed( KEYCODE_F5 ) )
+	{
+		m_sunDirection.y -= 1.f;
+		AABB2 textBox = AABB2( 1.f, 755.f, 800.f, 765.f );
+		std::string text = Stringf( "Sun Direction Y: %0.f", m_sunDirection.y );
+		DebugAddScreenText( text, textBox, 10.f, Vec2( 0.f, 1.f ), 2.f );
+	}
+	if( g_engine->m_input->WasKeyJustPressed( KEYCODE_F6 ) )
+	{
+		m_sunDirection.y += 1.f;
+		AABB2 textBox = AABB2( 1.f, 755.f, 800.f, 765.f );
+		std::string text = Stringf( "Sun Direction Y: %0.f", m_sunDirection.y );
+		DebugAddScreenText( text, textBox, 10.f, Vec2( 0.f, 1.f ), 2.f );
 	}
 }
 
