@@ -7,6 +7,7 @@
 #include "Engine/Core/Timer.hpp"
 #include "Engine/Math/Mat44.hpp"
 #include "Engine/Math/MathUtils.hpp"
+#include "Engine/Core/VertexUtils.hpp"
 
 
 //-----------------------------------------------------------------------------------------------
@@ -120,6 +121,28 @@ void ChessPiece::Render() const
 	{
 		g_engine->m_render->DrawVertexArray( m_vertexes, m_indexes, m_definition->GetVertexBufferP2(), m_definition->GetIndexBufferP2() );
 	}
+
+	// Debug Rendering
+	/*VertexList tempVerts;
+	if( m_definition->GetPieceType() == ChessPieceType::PAWN )
+	{
+		AddVertsForCylinder3D( tempVerts, m_position, Vec3( m_position.x, m_position.y, m_position.z + 1.1f ), 0.25f );
+	}
+	else
+	{
+		AddVertsForCylinder3D( tempVerts, m_position, Vec3( m_position.x, m_position.y, m_position.z + 1.3f ), 0.3f );
+	}
+
+	g_engine->m_render->ChangeRasterizerState( RasterizerMode::WIREFRAME_CULL_NONE );
+
+	g_engine->m_render->BindShader( g_engine->m_render->GetDefaultShader() );
+	g_engine->m_render->RenderSetup();
+	g_engine->m_render->DrawVertexArray( tempVerts );
+
+	Shader* blinnPhongShader = g_engine->m_render->CreateOrGetShader( "Data/Shaders/BlinnPhong", VertexType::VERTEX_PCUTBN );
+	g_engine->m_render->BindShader( blinnPhongShader );
+
+	g_engine->m_render->ChangeRasterizerState( RasterizerMode::SOLID_CULL_BACK );*/
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -814,4 +837,21 @@ ChessTeam ChessPiece::GetTeamFromChar( char pieceChar )
 		default:
 			return TEAM_INAVLID;
 	}
+}
+
+//-----------------------------------------------------------------------------------------------
+RaycastResult3D ChessPiece::RaycastVsMe( Vec3 const& rayStartPos, Vec3 const& rayFwdNormal, float rayMaxLength )
+{
+	RaycastResult3D raycast;
+
+	if( m_definition->GetPieceType() == ChessPieceType::PAWN )
+	{
+		raycast = RaycastVsCylinder( rayStartPos, rayFwdNormal, rayMaxLength, m_position, 0.25f, 1.1f );
+	}
+	else
+	{
+		raycast = RaycastVsCylinder( rayStartPos, rayFwdNormal, rayMaxLength, m_position, 0.3f, 1.3f );
+	}
+
+	return raycast;
 }

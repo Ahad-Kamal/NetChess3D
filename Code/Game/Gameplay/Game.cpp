@@ -404,6 +404,13 @@ void Game::UpdateKeyboardInput()
 		std::string text = Stringf( "Sun Direction Y: %0.f", m_sunDirection.y );
 		DebugAddScreenText( text, textBox, 10.f, Vec2( 0.f, 1.f ), 2.f );
 	}
+
+	if( g_engine->m_input->WasKeyJustPressed( KEYCODE_F7 ) )
+	{
+		Vec3 endPosition = m_worldCamera->GetPosition() + ( m_worldCamera->GetCameraToWorldTransform().GetIBasis3D() * 5 );
+		DebugAddWorldCylinder( Vec3( m_player->m_position ), endPosition,
+			0.03f, 10.f, Rgba8::YELLOW, Rgba8::YELLOW, DebugRenderMode::X_RAY );
+	}
 }
 
 //-----------------------------------------------------------------------------------------------

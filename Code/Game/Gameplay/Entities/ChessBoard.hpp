@@ -32,6 +32,7 @@ public:
 	void SetPiecesOnBoard( std::string const& boardString );
 
 	RaycastResult3D RaycastVsBoard( Vec3 const& rayStartPos, Vec3 const& rayFwdNormal, float rayMaxLength );
+	RaycastResult3D RaycastVsPieces( Vec3 const& rayStartPos, Vec3 const& rayFwdNormal, float rayMaxLength );
 
 private:
 	void AddPiecesToBoard();
