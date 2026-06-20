@@ -33,7 +33,6 @@ struct Light
     float c_maxRadius;
     float c_innerConeThreshold;
     float c_outerConeThreshold;
-	float LIGHT_EMPTY_PADDING1;
 };
 
 //------------------------------------------------------------------------------------------------
@@ -187,10 +186,13 @@ float4 PixelMain( PixelInput input ) : SV_Target0
 		float innerConeThreshold = c_lights[ lightIndex ].c_innerConeThreshold;
 		float outerConeThreshold = c_lights[ lightIndex ].c_outerConeThreshold;
 		
-		float3 lightToPos = worldPosition - lightPosition;
-		float lightToPosDistance = length( lightToPos );
-		float attenuationMultiplier = saturate( RangeMap( lightToPosDistance, minRadius, maxRadius, 1.f, 0.f ) );
-		float dirDotFwdValue = saturate( dot( lightToPos, fwdDirection ) );
+		// Diffuse
+		float3 posToLight = lightPosition - worldPosition;
+		float3 posToLightDir = normalize( posToLight );
+		float3 lightToPixelDir = -posToLightDir;
+		float posToLightDistance = length( posToLight );
+		float attenuationMultiplier = saturate( RangeMap( posToLightDistance, minRadius, maxRadius, 1.f, 0.f ) );
+		float dirDotFwdValue = saturate( dot( lightToPixelDir, fwdDirection ) );
 		float penumbraMultiplier = saturate( RangeMap( dirDotFwdValue, innerConeThreshold, outerConeThreshold, 1.f, 0.f ) );
 		
 		float lightIntensity = attenuationMultiplier * penumbraMultiplier * lightColor.a;

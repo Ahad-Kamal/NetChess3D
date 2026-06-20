@@ -448,7 +448,7 @@ void Game::AddDebugObjects()
 	//CreateGrid();
 
 	// World Basis
-	//DebugAddWorldBasis( Mat44(), -1.f, 0.05f, 1.f );
+	DebugAddWorldBasis( Mat44(), -1.f, 0.05f, 1.f );
 
 	//// X axis text
 	//Mat44 xMatrix = Mat44();
@@ -505,17 +505,95 @@ void Game::AddControlsToDevConsole()
 //-----------------------------------------------------------------------------------------------
 void Game::CreateLights()
 {
-	Light newPointLight;
-	newPointLight.c_position = Vec3( 0.f, 0.f, 1.f );
-	newPointLight.c_color = Vec4( 1.f, 1.f, 1.f, 1.f );
-	newPointLight.c_ambience = 0.5f;
-	newPointLight.c_minRadius = 0.1f;
-	newPointLight.c_maxRadius = 1.5f;
-	newPointLight.c_fwdDirection = Vec3( 1.f, 0.f, 0.f );
-	newPointLight.c_innerConeThreshold = -2.f;
-	newPointLight.c_outerConeThreshold = -3.f;
+	// Point Lights
+	Light pointLight1;
+	pointLight1.c_position = Vec3( 0.f, 0.f, 1.f );
+	pointLight1.c_color = Vec4( 1.f, 1.f, 1.f, 1.f );
+	pointLight1.c_ambience = 0.5f;
+	pointLight1.c_minRadius = 0.1f;
+	pointLight1.c_maxRadius = 2.f;
+	pointLight1.c_fwdDirection = Vec3( 1.f, 0.f, 0.f );
+	pointLight1.c_innerConeThreshold = -2.f;
+	pointLight1.c_outerConeThreshold = -3.f;
+	m_lights.push_back( pointLight1 );
 
-	m_lights.push_back( newPointLight );
+	Light pointLight2;
+	pointLight2.c_position = Vec3( 8.f, 0.f, 1.f );
+	pointLight2.c_color = Vec4( 1.f, 1.f, 1.f, 1.f );
+	pointLight2.c_ambience = 0.5f;
+	pointLight2.c_minRadius = 0.1f;
+	pointLight2.c_maxRadius = 2.f;
+	pointLight2.c_fwdDirection = Vec3( 1.f, 0.f, 0.f );
+	pointLight2.c_innerConeThreshold = -2.f;
+	pointLight2.c_outerConeThreshold = -3.f;
+	m_lights.push_back( pointLight2 );
+
+	Light pointLight3;
+	pointLight3.c_position = Vec3( 0.f, 8.f, 1.f );
+	pointLight3.c_color = Vec4( 1.f, 1.f, 1.f, 1.f );
+	pointLight3.c_ambience = 0.5f;
+	pointLight3.c_minRadius = 0.1f;
+	pointLight3.c_maxRadius = 2.f;
+	pointLight3.c_fwdDirection = Vec3( 1.f, 0.f, 0.f );
+	pointLight3.c_innerConeThreshold = -2.f;
+	pointLight3.c_outerConeThreshold = -3.f;
+	m_lights.push_back( pointLight3 );
+
+	Light pointLight4;
+	pointLight4.c_position = Vec3( 8.f, 8.f, 1.f );
+	pointLight4.c_color = Vec4( 1.f, 1.f, 1.f, 1.f );
+	pointLight4.c_ambience = 0.5f;
+	pointLight4.c_minRadius = 0.1f;
+	pointLight4.c_maxRadius = 2.f;
+	pointLight4.c_fwdDirection = Vec3( 1.f, 0.f, 0.f );
+	pointLight4.c_innerConeThreshold = -2.f;
+	pointLight4.c_outerConeThreshold = -3.f;
+	m_lights.push_back( pointLight4 );
+
+	// Spotlights
+	Light spotight1;
+	spotight1.c_position = Vec3( 4.f, -1.f, 0.5f );
+	spotight1.c_color = Vec4( 1.f, 1.f, 1.f, 1.f );
+	spotight1.c_ambience = 0.5f;
+	spotight1.c_minRadius = 0.1f;
+	spotight1.c_maxRadius = 5.f;
+	spotight1.c_fwdDirection = Vec3( 0.f, 1.f, 0.f );
+	spotight1.c_innerConeThreshold = 0.9f;
+	spotight1.c_outerConeThreshold = 0.85f;
+	m_lights.push_back( spotight1 );
+
+	Light spotight2;
+	spotight2.c_position = Vec3( 4.f, 9.f, 0.5f );
+	spotight2.c_color = Vec4( 1.f, 1.f, 1.f, 1.f );
+	spotight2.c_ambience = 0.5f;
+	spotight2.c_minRadius = 0.1f;
+	spotight2.c_maxRadius = 5.f;
+	spotight2.c_fwdDirection = Vec3( 0.f, -1.f, 0.f );
+	spotight2.c_innerConeThreshold = 0.9f;
+	spotight2.c_outerConeThreshold = 0.85f;
+	m_lights.push_back( spotight2 );
+
+	Light spotight3;
+	spotight3.c_position = Vec3( -1.f, 4.f, 0.5f );
+	spotight3.c_color = Vec4( 1.f, 1.f, 1.f, 1.f );
+	spotight3.c_ambience = 0.5f;
+	spotight3.c_minRadius = 0.1f;
+	spotight3.c_maxRadius = 5.f;
+	spotight3.c_fwdDirection = Vec3( 1.f, 0.f, 0.f );
+	spotight3.c_innerConeThreshold = 0.9f;
+	spotight3.c_outerConeThreshold = 0.85f;
+	m_lights.push_back( spotight3 );
+
+	Light spotight4;
+	spotight4.c_position = Vec3( 9.f, 4.f, 0.5f );
+	spotight4.c_color = Vec4( 1.f, 1.f, 1.f, 1.f );
+	spotight4.c_ambience = 0.5f;
+	spotight4.c_minRadius = 0.1f;
+	spotight4.c_maxRadius = 5.f;
+	spotight4.c_fwdDirection = Vec3( -1.f, 0.f, 0.f );
+	spotight4.c_innerConeThreshold = 0.9f;
+	spotight4.c_outerConeThreshold = 0.85f;
+	m_lights.push_back( spotight4 );
 }
 
 //-----------------------------------------------------------------------------------------------
