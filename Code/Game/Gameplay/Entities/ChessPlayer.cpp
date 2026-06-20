@@ -50,6 +50,18 @@ void ChessPlayer::Update( [[maybe_unused]] float deltaSeconds )
 
 		CameraControlsKeyboard( systemDeltaSeconds );
 		CameraControlsController( systemDeltaSeconds );
+		MouseControls();
+	}
+
+	if( m_hasSelected )
+	{
+		ChessBoard* board = g_game->m_chessMatch->GetBoard();
+		IntVec2 selectingTile = board->m_hitTile;
+
+		if( selectingTile != IntVec2( -1, -1 ) )
+		{
+			m_selectedPiece.m_position = Vec3( board->GetTileCenterFromCoord( selectingTile ) );
+		}
 	}
 
 	g_game->m_worldCamera->SetPosition( m_position );
@@ -59,7 +71,10 @@ void ChessPlayer::Update( [[maybe_unused]] float deltaSeconds )
 //-----------------------------------------------------------------------------------------------
 void ChessPlayer::Render() const
 {
-
+	if( m_hasSelected )
+	{
+		m_selectedPiece.Render();
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -290,6 +305,32 @@ void ChessPlayer::CameraControlsController( float deltaSeconds )
 		m_position = Vec3();
 		m_velocity = Vec3();
 		m_orientation = EulerAngles();
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void ChessPlayer::MouseControls()
+{
+	if( g_engine->m_input->WasKeyJustPressed( KEYCODE_LEFT_MOUSE ) && !m_hasSelected )
+	{
+		ChessBoard* board = g_game->m_chessMatch->GetBoard();
+		IntVec2 selectingTile = board->m_hitTile;
+		if( selectingTile != IntVec2( -1, -1 ) )
+		{
+			ChessPiece* piece = board->GetPieceAtCoord( selectingTile );
+			if( piece )
+			{
+				m_selectedPiece = ChessPiece( piece->m_definition, piece->m_team, board );
+				m_selectedPiece.m_color.a = 100;
+				m_hasSelected = true;
+			}
+		}
+	}
+
+	if( g_engine->m_input->WasKeyJustPressed( KEYCODE_RIGHT_MOUSE ) && m_hasSelected )
+	{
+		m_selectedPiece = ChessPiece();
+		m_hasSelected = false;
 	}
 }
 
