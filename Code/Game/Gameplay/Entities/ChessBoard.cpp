@@ -3,15 +3,16 @@
 #include "Game/Gameplay/ChessPieceDefinitions.hpp"
 #include "Game/Gameplay/Game.hpp"
 #include "Engine/Core/Engine.hpp"
-#include "Engine/Math/MathUtils.hpp"
 #include "Engine/Core/ErrorWarningAssert.hpp"
+#include "Engine/Math/MathUtils.hpp"
+#include "Engine/Renderer/Camera.hpp"
+#include "Engine/Core/DebugRender.hpp"
 
 //-----------------------------------------------------------------------------------------------
 ChessBoard::ChessBoard( ChessMatch* owner )
 	: m_owner( owner )
 {
-	m_boardBox = AABB3( Vec3(), Vec3( 8.5f, 8.5f, 1.f ) );
-	m_boardBox.Translate( Vec3( -0.25f, -0.25f, -1.10f ) );
+	m_boardBox = AABB3( Vec3( -0.25f, -0.25f, -1.10f ), Vec3( 8.25f, 8.25f, -.1f ) );
 	AddVertsForCube( m_vertexes, m_indexes, m_boardBox, Rgba8( 110, 85, 0 ), AABB2( 0.f, 0.f, 3.f, 1.f ) );
 
 	for( int xTileIndex = 0; xTileIndex < 8; xTileIndex++ )
@@ -45,6 +46,19 @@ ChessBoard::~ChessBoard()
 //-----------------------------------------------------------------------------------------------
 void ChessBoard::Update()
 {
+	Camera* worldCamera = g_game->m_worldCamera;
+	Vec3 cameraFwdDirection = worldCamera->GetOrientation().GetForwardDir_IFwd_JLeft_KUp();
+	RaycastResult3D raycast = RaycastVsBoard( worldCamera->GetPosition(), cameraFwdDirection, 5.f );
+	if( raycast.m_didImpact )
+	{
+		//DebugAddWorldSphere( raycast.m_impactPos, 0.1f, 0.001f );
+		m_hitTile = GetCoordFromPosition( Vec2( raycast.m_impactPos ) );
+	}
+	else
+	{
+		m_hitTile = IntVec2( -1, -1 );
+	}
+
 	for( unsigned int pieceIndex = 0; pieceIndex < m_p1ChessPieces.size(); pieceIndex++ )
 	{
 		m_p1ChessPieces[ pieceIndex ]->Update();
@@ -70,6 +84,19 @@ void ChessBoard::Render() const
 	g_engine->m_render->BindTexture( specGlossEmitTexture, 2 );
 	g_engine->m_render->DrawVertexArray( m_vertexes, m_indexes );
 
+	if( m_hitTile != IntVec2( -1, -1 ) )
+	{
+		VertexList tempVerts;
+		AABB3 tileBox = AABB3( static_cast<float>( m_hitTile.x ) - 0.02f, static_cast<float>( m_hitTile.y ) - 0.02f, -0.11f, static_cast<float>( m_hitTile.x + 1 ) + 0.02f, static_cast<float>( m_hitTile.y + 1 ) + 0.02f, 0.01f );
+		AddVertsForCube( tempVerts, tileBox, Rgba8::TRANSPARENT_WHITE );
+		g_engine->m_render->BindShader( g_engine->m_render->GetDefaultShader() );
+		g_engine->m_render->RenderSetup( nullptr, BlendMode::ALPHA);
+		g_engine->m_render->DrawVertexArray( tempVerts );
+
+		Shader* blinnPhongShader = g_engine->m_render->CreateOrGetShader( "Data/Shaders/BlinnPhong", VertexType::VERTEX_PCUTBN );
+		g_engine->m_render->BindShader( blinnPhongShader );
+	}
+
 	for( unsigned int pieceIndex = 0; pieceIndex < m_p1ChessPieces.size(); pieceIndex++ )
 	{
 		if( m_p1ChessPieces[ pieceIndex ] )
@@ -91,12 +118,6 @@ void ChessBoard::Render() const
 //-----------------------------------------------------------------------------------------------
 IntVec2 ChessBoard::GetCoordFromIndex( int index ) const
 {
-	//if( m_piecesOnBoard[ index ] == nullptr )
-	//{
-	//	return IntVec2( -1, -1 );
-	//}
-
-	//return GetCoordFromPosition( Vec2( m_piecesOnBoard[ index ]->m_position ) );
 	int yCoord = index / 8;
 	int xCoord = index % 8;
 	return IntVec2( xCoord, yCoord );
@@ -335,6 +356,20 @@ void ChessBoard::SetPiecesOnBoard( std::string const& boardString )
 		RemovePiece( currentPiece );
 		AddPiece( piece, coord );
 	}
+}
+
+//-----------------------------------------------------------------------------------------------
+RaycastResult3D ChessBoard::RaycastVsBoard( Vec3 const& rayStartPos, Vec3 const& rayFwdNormal, float rayMaxLength )
+{
+	AABB3 tileBox = AABB3( Vec3( 0.f, 0.f, -0.1f ), Vec3( 8.f, 8.f, 0.f ) );
+	RaycastResult3D raycast = RaycastVsAABB3D( rayStartPos, rayFwdNormal, rayMaxLength, tileBox );
+	if( raycast.m_didImpact )
+	{
+		raycast.m_impactPos.x = GetClamped( raycast.m_impactPos.x, 0.02f, 7.98f );
+		raycast.m_impactPos.y = GetClamped( raycast.m_impactPos.y, 0.02f, 7.98f );
+	}
+
+	return raycast;
 }
 
 //-----------------------------------------------------------------------------------------------

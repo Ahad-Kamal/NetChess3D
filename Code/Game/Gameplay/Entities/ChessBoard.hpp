@@ -2,6 +2,7 @@
 #include "Game/Gameplay/Entities/ChessPiece.hpp"
 #include "Engine/Core/VertexUtils.hpp"
 #include "Engine/Math/AABB3.hpp"
+#include "Engine/Math/RaycastUtils.hpp"
 
 
 //-----------------------------------------------------------------------------------------------
@@ -28,8 +29,9 @@ public:
 	void RemovePiece( ChessPiece*& pieceToRemove );
 	bool CheckForCapturedKing( ChessTeam currentPlayer );
 	bool PromotePawn( ChessPiece*& pieceToPromote, ChessPieceType pieceToPromoteInto, IntVec2 coordMovingTo );
-
 	void SetPiecesOnBoard( std::string const& boardString );
+
+	RaycastResult3D RaycastVsBoard( Vec3 const& rayStartPos, Vec3 const& rayFwdNormal, float rayMaxLength );
 
 private:
 	void AddPiecesToBoard();
@@ -46,4 +48,5 @@ private:
 	IndexList m_indexes;
 
 	AABB3 m_boardBox;
+	IntVec2 m_hitTile;
 };
