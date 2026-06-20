@@ -97,6 +97,15 @@ void ChessPiece::Update()
 		m_position = m_nextPosition;
 		m_prevPosition = m_nextPosition;
 	}
+
+	if( m_team == TEAM_PLAYER_1 )
+	{
+		m_color = Rgba8( 255, 25, 25 );
+	}
+	else
+	{
+		m_color = Rgba8( 0, 100, 255 );
+	}
 }
 
 //-----------------------------------------------------------------------------------------------

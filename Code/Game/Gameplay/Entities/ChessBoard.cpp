@@ -46,19 +46,6 @@ ChessBoard::~ChessBoard()
 //-----------------------------------------------------------------------------------------------
 void ChessBoard::Update()
 {
-	Camera* worldCamera = g_game->m_worldCamera;
-	Vec3 cameraFwdDirection = worldCamera->GetOrientation().GetForwardDir_IFwd_JLeft_KUp();
-	RaycastResult3D raycast = RaycastVsBoard( worldCamera->GetPosition(), cameraFwdDirection, 5.f );
-	if( raycast.m_didImpact )
-	{
-		//DebugAddWorldSphere( raycast.m_impactPos, 0.1f, 0.001f );
-		m_hitTile = GetCoordFromPosition( Vec2( raycast.m_impactPos ) );
-	}
-	else
-	{
-		m_hitTile = IntVec2( -1, -1 );
-	}
-
 	for( unsigned int pieceIndex = 0; pieceIndex < m_p1ChessPieces.size(); pieceIndex++ )
 	{
 		m_p1ChessPieces[ pieceIndex ]->Update();
@@ -66,6 +53,31 @@ void ChessBoard::Update()
 	for( unsigned int pieceIndex = 0; pieceIndex < m_p2ChessPieces.size(); pieceIndex++ )
 	{
 		m_p2ChessPieces[ pieceIndex ]->Update();
+	}
+
+	Camera* worldCamera = g_game->m_worldCamera;
+	Vec3 cameraFwdDirection = worldCamera->GetOrientation().GetForwardDir_IFwd_JLeft_KUp();
+	RaycastResult3D raycast = RaycastVsBoard( worldCamera->GetPosition(), cameraFwdDirection, 5.f );
+	if( raycast.m_didImpact )
+	{
+		//DebugAddWorldSphere( raycast.m_impactPos, 0.1f, 0.001f );
+		m_hitTile = GetCoordFromPosition( Vec2( raycast.m_impactPos ) );
+		ChessPiece* piece = GetPieceAtCoord( m_hitTile );
+		if( piece )
+		{
+			if( piece->m_team == TEAM_PLAYER_1 )
+			{
+				piece->m_color = Rgba8( 255, 150, 150 );
+			}
+			else
+			{
+				piece->m_color = Rgba8( 100, 200, 255 );
+			}
+		}
+	}
+	else
+	{
+		m_hitTile = IntVec2( -1, -1 );
 	}
 }
 
