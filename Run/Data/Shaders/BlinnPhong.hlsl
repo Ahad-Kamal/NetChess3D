@@ -187,16 +187,23 @@ float4 PixelMain( PixelInput input ) : SV_Target0
 		float outerConeThreshold = c_lights[ lightIndex ].c_outerConeThreshold;
 		
 		// Diffuse
-		float3 posToLight = lightPosition - worldPosition;
-		float3 posToLightDir = normalize( posToLight );
-		float3 lightToPixelDir = -posToLightDir;
-		float posToLightDistance = length( posToLight );
-		float attenuationMultiplier = saturate( RangeMap( posToLightDistance, minRadius, maxRadius, 1.f, 0.f ) );
-		float dirDotFwdValue = saturate( dot( lightToPixelDir, fwdDirection ) );
+		float3 pixelToLight = lightPosition - worldPosition;
+		float3 pixelToLightNormal = normalize( pixelToLight );
+		float3 lightToPixelNormal = -pixelToLightNormal;
+		float pixelToLightDistance = length( pixelToLight );
+		float attenuationMultiplier = saturate( RangeMap( pixelToLightDistance, minRadius, maxRadius, 1.f, 0.f ) );
+		float dirDotFwdValue = saturate( dot( lightToPixelNormal, fwdDirection ) );
 		float penumbraMultiplier = saturate( RangeMap( dirDotFwdValue, innerConeThreshold, outerConeThreshold, 1.f, 0.f ) );
 		
 		float lightIntensity = attenuationMultiplier * penumbraMultiplier * lightColor.a;
 		totalDiffuseLighting += lightColor.rgb * lightIntensity;
+		
+		// Specular
+		float3 lightHalfNormal = normalize( pixelToLightNormal + pixelToCameraNormal );
+		float lightSpecularDotProduct = saturate( dot( worldMicroNormal, lightHalfNormal ) );
+		float lightSpecularStrength = lightColor.a * glossiness * pow( lightSpecularDotProduct, specularExponent );
+		lightSpecularStrength *= attenuationMultiplier * penumbraMultiplier;
+		totalSpecularLighting += lightColor.rgb * lightSpecularStrength;
 	}
 	
     // Final Color
