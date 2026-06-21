@@ -140,8 +140,8 @@ void Game::Render() const
 
 	Shader* blinnPhongShader = renderer->CreateOrGetShader( "Data/Shaders/BlinnPhong", VertexType::VERTEX_PCUTBN );
 	renderer->BindShader( blinnPhongShader );
-	m_player->Render();
 	m_chessMatch->Render();
+	m_player->Render();
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -278,7 +278,7 @@ void Game::UpdateNonChessEntities( float deltaSeconds )
 	std::string guiText = "Press F1 to toggle GUI; Press F4 to toggle camera Mode";
 	DebugAddScreenText( guiText, guiTextBox, 20.f, Vec2( 0.f, 1.f ), 0.f );
 
-	AABB2 selectingTextBox = AABB2( 800.f, 770.f, 1600.f, 780.f );
+	/*AABB2 selectingTextBox = AABB2( 800.f, 770.f, 1600.f, 780.f );
 	std::string selectingText;
 	if( m_player->m_hasSelected )
 	{
@@ -288,7 +288,7 @@ void Game::UpdateNonChessEntities( float deltaSeconds )
 	{
 		selectingText = "Has Not Selected";
 	}
-	DebugAddScreenText( selectingText, selectingTextBox, 20.f, Vec2( 1.f, 0.f ), 0.f );
+	DebugAddScreenText( selectingText, selectingTextBox, 20.f, Vec2( 1.f, 0.f ), 0.f );*/
 
 	/*AABB2 positionBox = AABB2( 1.f, 784.f, 800.f, 799.f );
 	std::string positionText = Stringf( "Position: %.2f, %.2f, %.2f", m_player->m_position.x, m_player->m_position.y, m_player->m_position.z );

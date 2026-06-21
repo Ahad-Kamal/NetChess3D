@@ -36,7 +36,7 @@ public:
 
 	bool CheckMoveForMe( IntVec2 coordToMoveTo, bool isCapturing = false, bool isTeleporting = false );
 
-	static bool CheckMoveForPawn( ChessPiece* pawn, IntVec2 currentCoord, IntVec2 coordToMoveTo, bool isCapturing, bool isTeleporting = false  );
+	static bool CheckMoveForPawn( ChessPiece* const pawn, IntVec2 currentCoord, IntVec2 coordToMoveTo, bool isCapturing, bool isTeleporting = false  );
 	static bool CheckMoveForRook( ChessPiece* rook, IntVec2 currentCoord, IntVec2 coordToMoveTo, bool isTeleporting = false );
 	static bool CheckMoveForKnight( ChessPiece* knight, IntVec2 currentCoord, IntVec2 coordToMoveTo );
 	static bool CheckMoveForBishop( ChessPiece* bishop, IntVec2 currentCoord, IntVec2 coordToMoveTo, bool isTeleporting = false );
@@ -52,6 +52,7 @@ public:
 	unsigned char m_timesMoved = 0;
 	unsigned char m_turnLastMoved = 0;
 	bool m_isMoving = false;
+	bool m_isSelected = false;
 
 	Vec3 m_position;
 	Vec3 m_prevPosition;
