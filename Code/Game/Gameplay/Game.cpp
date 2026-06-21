@@ -51,8 +51,9 @@ void Game::Startup()
 	g_engine->m_render->ChangeSamplerMode( SamplerMode::BILINEAR_WRAP );
 
 	CreateLightCBO();
+	m_showLights = std::vector<bool>( 8, true );
 	CreateLights();
-	SetLightConstants( Vec3(), Vec4( 1.f, 1.f, 1.f, 1.f ), m_lights );
+	SetLightConstants( Vec3(), Vec4(1.f, 1.f, 1.f, 1.f), m_lights);
 	g_engine->m_render->SetPerFrameConstants( 0 );
 
 	m_worldCamera = new Camera();
@@ -110,6 +111,7 @@ void Game::Update()
 	}
 
 	UpdateNonChessEntities( deltaSeconds );
+	SetLightConstants( m_sunDirection, m_sunColor, m_lights );
 	m_player->Update( deltaSeconds );
 	m_chessMatch->Update();
 
@@ -187,9 +189,128 @@ void Game::UpdateStates()
 //-----------------------------------------------------------------------------------------------
 void Game::UpdateDearImGui()
 {
-	ImGui::Begin( "New Window" );
+	//ImGui::ShowDemoWindow( &m_showGUI );
 
+	ImGui::SetNextWindowSize( ImVec2( 400.f, 820.f ), ImGuiCond_FirstUseEver );
+	ImGui::PushStyleColor( ImGuiCol_TitleBgActive, ImVec4( 0.2f, 0.6f, 0.8f, 1.f ) ); 
+	ImGui::PushStyleColor( ImGuiCol_Header, ImVec4( 0.2f, 0.6f, 0.8f, 1.f ) );
+	ImGui::PushStyleColor( ImGuiCol_Button, ImVec4( 0.1f, 0.1f, 0.1f, 1.f ) );
+	ImGui::PushStyleColor( ImGuiCol_FrameBg, ImVec4( 0.1f, 0.1f, 0.1f, 1.f ) );
+	ImGui::PushStyleColor( ImGuiCol_WindowBg, ImVec4( 0.33f, 0.33f, 0.33f, 1.f ) );
+
+	ImGui::Begin( "Settings", &m_showGUI );
+
+	if( ImGui::CollapsingHeader( "Piece Options", ImGuiTreeNodeFlags_DefaultOpen ) )
+	{
+		std::string pieceString = "Piece Selected: " + m_player->GetSelectedPieceName();
+		ImGui::Text( pieceString.c_str() );
+
+		ImGui::Checkbox( "Piece debug render", &g_game->m_chessMatch->m_showDebug );
+	}
+
+	if( ImGui::Button( "Change Camera Mode" ) )
+	{
+		m_player->ToggleCameraMode();
+	}
+
+	if( ImGui::CollapsingHeader( "Light Options", ImGuiTreeNodeFlags_DefaultOpen ) )
+	{
+		ImGui::Text( "Sunlight Direction" );
+		if( ImGui::SliderFloat( "Sun X Direction", &m_sunDirection.x, -20.f, 20.f ) )
+		{
+			SetLightConstants( m_sunDirection, m_sunColor, m_lights );
+		}
+		if( ImGui::SliderFloat( "Sun Y Direction", &m_sunDirection.y, -20.f, 20.f ) )
+		{
+			SetLightConstants( m_sunDirection, m_sunColor, m_lights );
+		}
+		if( ImGui::SliderFloat( "Sun Z Direction", &m_sunDirection.z, -20.f, 20.f ) )
+		{
+			SetLightConstants( m_sunDirection, m_sunColor, m_lights );
+		}
+
+		ImGui::Text( "Sunlight Color" );
+		float sunColor[ 4 ] = { m_sunColor.x, m_sunColor.y, m_sunColor.z, m_sunColor.w };
+		if( ImGui::ColorPicker4( "Sun Color", sunColor ) )
+		{
+			m_sunColor = Vec4( sunColor[ 0 ], sunColor[ 1 ], sunColor[ 2 ], sunColor[ 3 ] );
+			SetLightConstants( m_sunDirection, m_sunColor, m_lights );
+		}
+
+		ImGui::Text( "Point Light toggles" );
+		if( ImGui::RadioButton( "Show Point Light 1", m_showLights[ 0 ] ) )
+		{
+			m_showLights[ 0 ] = !m_showLights[ 0 ];
+			CreateLights();
+			SetLightConstants( m_sunDirection, m_sunColor, m_lights );
+		}
+		if( ImGui::RadioButton( "Show Point Light 2", m_showLights[ 1 ] ) )
+		{
+			m_showLights[ 1 ] = !m_showLights[ 1 ];
+			CreateLights();
+			SetLightConstants( m_sunDirection, m_sunColor, m_lights );
+		}
+		if( ImGui::RadioButton( "Show Point Light 3", m_showLights[ 2 ] ) )
+		{
+			m_showLights[ 2 ] = !m_showLights[ 2 ];
+			CreateLights();
+			SetLightConstants( m_sunDirection, m_sunColor, m_lights );
+		}
+		if( ImGui::RadioButton( "Show Point Light 4", m_showLights[ 3 ] ) )
+		{
+			m_showLights[ 3 ] = !m_showLights[ 3 ];
+			CreateLights();
+			SetLightConstants( m_sunDirection, m_sunColor, m_lights );
+		}
+
+		ImGui::Text( "Spotlight toggles" );
+		if( ImGui::RadioButton( "Show Spotlight 1", m_showLights[ 4 ] ) )
+		{
+			m_showLights[ 4 ] = !m_showLights[ 4 ];
+			CreateLights();
+			SetLightConstants( m_sunDirection, m_sunColor, m_lights );
+		}
+		if( ImGui::RadioButton( "Show Spotlight 2", m_showLights[ 5 ] ) )
+		{
+			m_showLights[ 5 ] = !m_showLights[ 5 ];
+			CreateLights();
+			SetLightConstants( m_sunDirection, m_sunColor, m_lights );
+		}
+		if( ImGui::RadioButton( "Show Spotlight 3", m_showLights[ 6 ] ) )
+		{
+			m_showLights[ 6 ] = !m_showLights[ 6 ];
+			CreateLights();
+			SetLightConstants( m_sunDirection, m_sunColor, m_lights );
+		}
+		if( ImGui::RadioButton( "Show Spotlight 4", m_showLights[ 7 ] ) )
+		{
+			m_showLights[ 7 ] = !m_showLights[ 7 ];
+			CreateLights();
+			SetLightConstants( m_sunDirection, m_sunColor, m_lights );
+		}
+	}
+
+	ImGui::Text( "Debug Shader options" );
+	if( ImGui::SliderInt( "Debug int", &m_debugID, 0, 13 ) )
+	{
+		g_engine->m_render->SetPerFrameConstants( m_debugID );
+	}
+
+	ImGui::PopStyleColor();
+	ImGui::PopStyleColor();
+	ImGui::PopStyleColor();
+	ImGui::PopStyleColor();
+	ImGui::PopStyleColor();
 	ImGui::End();
+
+	if( m_showGUI )
+	{
+		g_engine->m_input->SetCursorMode( CursorMode::POINTER );
+	}
+	else
+	{
+		g_engine->m_input->SetCursorMode( CursorMode::FPS );
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -264,13 +385,17 @@ void Game::UpdateNonChessEntities( float deltaSeconds )
 		case 0: debugText = "Debug ID (0); Render Mode is: Normal rendering"; break;
 		case 1: debugText = "Debug ID (1); Render Mode is: Diffuse map texel only"; break;
 		case 2: debugText = "Debug ID (2); Render Mode is: Normal map texel only"; break;
-		case 3: debugText = "Debug ID (3); Render Mode is: UV texture coordinates"; break;
-		case 4: debugText = "Debug ID (4); Render Mode is: World-space surface tangents"; break;
-		case 5: debugText = "Debug ID (5); Render Mode is: World-space surface bitangents"; break;
-		case 6: debugText = "Debug ID (6); Render Mode is: World-space surface normals"; break;
-		case 7: debugText = "Debug ID (7); Render Mode is: World-space map normals"; break;
-		case 8: debugText = "Debug ID (8); Render Mode is: Surface lighting"; break;
-		case 9: debugText = "Debug ID (9); Render Mode is: Normal-mapped lighting"; break;
+		case 3: debugText = "Debug ID (3); Render Mode is: Spec/Gloss/Emit map texel only"; break;
+		case 4: debugText = "Debug ID (4); Render Mode is: UV texture coordinates"; break;
+		case 5: debugText = "Debug ID (5); Render Mode is: World-space surface tangents"; break;
+		case 6: debugText = "Debug ID (6); Render Mode is: World-space surface bitangents"; break;
+		case 7: debugText = "Debug ID (7); Render Mode is: World-space surface normals"; break;
+		case 8: debugText = "Debug ID (8); Render Mode is: World-space map normals"; break;
+		case 9: debugText = "Debug ID (9); Render Mode is: Surface lighting"; break;
+		case 10: debugText = "Debug ID (10); Render Mode is: Normal-mapped lighting"; break;
+		case 11: debugText = "Debug ID (11); Render Mode is: Total Diffuse lighting"; break;
+		case 12: debugText = "Debug ID (12); Render Mode is: Total Specular lighting"; break;
+		case 13: debugText = "Debug ID (13); Render Mode is: Point and Spotlights only"; break;
 	}
 	DebugAddScreenText( debugText, debugBox, 20.f, Vec2( 0.f, 1.f ), 0.f );
 
@@ -375,15 +500,14 @@ void Game::UpdateKeyboardInput()
 
 	if( input->WasKeyJustPressed( KEYCODE_F1 ) )
 	{
-		CursorMode cursorMode = input->m_cursorState.m_cursorMode;
-		if( cursorMode == CursorMode::FPS )
+		m_showGUI = !m_showGUI;
+
+		if( m_showGUI )
 		{
-			m_showGUI = true;
 			input->SetCursorMode( CursorMode::POINTER );
 		}
-		else if( cursorMode == CursorMode::POINTER )
+		else
 		{
-			m_showGUI = false;
 			input->SetCursorMode( CursorMode::FPS );
 		}
 	}
@@ -525,95 +649,121 @@ void Game::AddControlsToDevConsole()
 //-----------------------------------------------------------------------------------------------
 void Game::CreateLights()
 {
+	m_lights.clear();
+
 	// Point Lights
-	Light pointLight1;
-	pointLight1.c_position = Vec3( 0.f, 0.f, 1.f );
-	pointLight1.c_color = Vec4( 1.f, 1.f, 1.f, 1.f );
-	pointLight1.c_ambience = 0.5f;
-	pointLight1.c_minRadius = 0.1f;
-	pointLight1.c_maxRadius = 2.f;
-	pointLight1.c_fwdDirection = Vec3( 1.f, 0.f, 0.f );
-	pointLight1.c_innerConeThreshold = -2.f;
-	pointLight1.c_outerConeThreshold = -3.f;
-	m_lights.push_back( pointLight1 );
+	if( m_showLights[ 0 ] )
+	{
+		Light pointLight1;
+		pointLight1.c_position = Vec3( 0.f, 0.f, 1.f );
+		pointLight1.c_color = Vec4( 1.f, 1.f, 1.f, 1.f );
+		pointLight1.c_ambience = 0.5f;
+		pointLight1.c_minRadius = 0.1f;
+		pointLight1.c_maxRadius = 2.f;
+		pointLight1.c_fwdDirection = Vec3( 1.f, 0.f, 0.f );
+		pointLight1.c_innerConeThreshold = -2.f;
+		pointLight1.c_outerConeThreshold = -3.f;
+		m_lights.push_back( pointLight1 );
+	}
 
-	Light pointLight2;
-	pointLight2.c_position = Vec3( 8.f, 0.f, 1.f );
-	pointLight2.c_color = Vec4( 1.f, 1.f, 1.f, 1.f );
-	pointLight2.c_ambience = 0.5f;
-	pointLight2.c_minRadius = 0.1f;
-	pointLight2.c_maxRadius = 2.f;
-	pointLight2.c_fwdDirection = Vec3( 1.f, 0.f, 0.f );
-	pointLight2.c_innerConeThreshold = -2.f;
-	pointLight2.c_outerConeThreshold = -3.f;
-	m_lights.push_back( pointLight2 );
+	if( m_showLights[ 1 ] )
+	{
+		Light pointLight2;
+		pointLight2.c_position = Vec3( 8.f, 0.f, 1.f );
+		pointLight2.c_color = Vec4( 1.f, 1.f, 1.f, 1.f );
+		pointLight2.c_ambience = 0.5f;
+		pointLight2.c_minRadius = 0.1f;
+		pointLight2.c_maxRadius = 2.f;
+		pointLight2.c_fwdDirection = Vec3( 1.f, 0.f, 0.f );
+		pointLight2.c_innerConeThreshold = -2.f;
+		pointLight2.c_outerConeThreshold = -3.f;
+		m_lights.push_back( pointLight2 );
+	}
 
-	Light pointLight3;
-	pointLight3.c_position = Vec3( 0.f, 8.f, 1.f );
-	pointLight3.c_color = Vec4( 1.f, 1.f, 1.f, 1.f );
-	pointLight3.c_ambience = 0.5f;
-	pointLight3.c_minRadius = 0.1f;
-	pointLight3.c_maxRadius = 2.f;
-	pointLight3.c_fwdDirection = Vec3( 1.f, 0.f, 0.f );
-	pointLight3.c_innerConeThreshold = -2.f;
-	pointLight3.c_outerConeThreshold = -3.f;
-	m_lights.push_back( pointLight3 );
+	if( m_showLights[ 2 ] )
+	{
+		Light pointLight3;
+		pointLight3.c_position = Vec3( 0.f, 8.f, 1.f );
+		pointLight3.c_color = Vec4( 1.f, 1.f, 1.f, 1.f );
+		pointLight3.c_ambience = 0.5f;
+		pointLight3.c_minRadius = 0.1f;
+		pointLight3.c_maxRadius = 2.f;
+		pointLight3.c_fwdDirection = Vec3( 1.f, 0.f, 0.f );
+		pointLight3.c_innerConeThreshold = -2.f;
+		pointLight3.c_outerConeThreshold = -3.f;
+		m_lights.push_back( pointLight3 );
+	}
 
-	Light pointLight4;
-	pointLight4.c_position = Vec3( 8.f, 8.f, 1.f );
-	pointLight4.c_color = Vec4( 1.f, 1.f, 1.f, 1.f );
-	pointLight4.c_ambience = 0.5f;
-	pointLight4.c_minRadius = 0.1f;
-	pointLight4.c_maxRadius = 2.f;
-	pointLight4.c_fwdDirection = Vec3( 1.f, 0.f, 0.f );
-	pointLight4.c_innerConeThreshold = -2.f;
-	pointLight4.c_outerConeThreshold = -3.f;
-	m_lights.push_back( pointLight4 );
+	if( m_showLights[ 3 ] )
+	{
+		Light pointLight4;
+		pointLight4.c_position = Vec3( 8.f, 8.f, 1.f );
+		pointLight4.c_color = Vec4( 1.f, 1.f, 1.f, 1.f );
+		pointLight4.c_ambience = 0.5f;
+		pointLight4.c_minRadius = 0.1f;
+		pointLight4.c_maxRadius = 2.f;
+		pointLight4.c_fwdDirection = Vec3( 1.f, 0.f, 0.f );
+		pointLight4.c_innerConeThreshold = -2.f;
+		pointLight4.c_outerConeThreshold = -3.f;
+		m_lights.push_back( pointLight4 );
+	}
 
 	// Spotlights
-	Light spotight1;
-	spotight1.c_position = Vec3( 4.f, -1.f, 0.5f );
-	spotight1.c_color = Vec4( 1.f, 1.f, 1.f, 1.f );
-	spotight1.c_ambience = 0.5f;
-	spotight1.c_minRadius = 0.1f;
-	spotight1.c_maxRadius = 5.f;
-	spotight1.c_fwdDirection = Vec3( 0.f, 1.f, 0.f );
-	spotight1.c_innerConeThreshold = 0.9f;
-	spotight1.c_outerConeThreshold = 0.85f;
-	m_lights.push_back( spotight1 );
+	if( m_showLights[ 4 ] )
+	{
+		Light spotight1;
+		spotight1.c_position = Vec3( 4.f, -1.f, 0.5f );
+		spotight1.c_color = Vec4( 1.f, 1.f, 1.f, 1.f );
+		spotight1.c_ambience = 0.5f;
+		spotight1.c_minRadius = 0.1f;
+		spotight1.c_maxRadius = 5.f;
+		spotight1.c_fwdDirection = Vec3( 0.f, 1.f, 0.f );
+		spotight1.c_innerConeThreshold = 0.9f;
+		spotight1.c_outerConeThreshold = 0.85f;
+		m_lights.push_back( spotight1 );
+	}
 
-	Light spotight2;
-	spotight2.c_position = Vec3( 4.f, 9.f, 0.5f );
-	spotight2.c_color = Vec4( 1.f, 1.f, 1.f, 1.f );
-	spotight2.c_ambience = 0.5f;
-	spotight2.c_minRadius = 0.1f;
-	spotight2.c_maxRadius = 5.f;
-	spotight2.c_fwdDirection = Vec3( 0.f, -1.f, 0.f );
-	spotight2.c_innerConeThreshold = 0.9f;
-	spotight2.c_outerConeThreshold = 0.85f;
-	m_lights.push_back( spotight2 );
+	if( m_showLights[ 5 ] )
+	{
+		Light spotight2;
+		spotight2.c_position = Vec3( 4.f, 9.f, 0.5f );
+		spotight2.c_color = Vec4( 1.f, 1.f, 1.f, 1.f );
+		spotight2.c_ambience = 0.5f;
+		spotight2.c_minRadius = 0.1f;
+		spotight2.c_maxRadius = 5.f;
+		spotight2.c_fwdDirection = Vec3( 0.f, -1.f, 0.f );
+		spotight2.c_innerConeThreshold = 0.9f;
+		spotight2.c_outerConeThreshold = 0.85f;
+		m_lights.push_back( spotight2 );
+	}
 
-	Light spotight3;
-	spotight3.c_position = Vec3( -1.f, 4.f, 0.5f );
-	spotight3.c_color = Vec4( 1.f, 1.f, 1.f, 1.f );
-	spotight3.c_ambience = 0.5f;
-	spotight3.c_minRadius = 0.1f;
-	spotight3.c_maxRadius = 5.f;
-	spotight3.c_fwdDirection = Vec3( 1.f, 0.f, 0.f );
-	spotight3.c_innerConeThreshold = 0.9f;
-	spotight3.c_outerConeThreshold = 0.85f;
-	m_lights.push_back( spotight3 );
+	if( m_showLights[ 6 ] )
+	{
+		Light spotight3;
+		spotight3.c_position = Vec3( -1.f, 4.f, 0.5f );
+		spotight3.c_color = Vec4( 1.f, 1.f, 1.f, 1.f );
+		spotight3.c_ambience = 0.5f;
+		spotight3.c_minRadius = 0.1f;
+		spotight3.c_maxRadius = 5.f;
+		spotight3.c_fwdDirection = Vec3( 1.f, 0.f, 0.f );
+		spotight3.c_innerConeThreshold = 0.9f;
+		spotight3.c_outerConeThreshold = 0.85f;
+		m_lights.push_back( spotight3 );
+	}
 
-	Light spotight4;
-	spotight4.c_position = Vec3( 9.f, 4.f, 0.5f );
-	spotight4.c_color = Vec4( 1.f, 1.f, 1.f, 1.f );
-	spotight4.c_ambience = 0.5f;
-	spotight4.c_minRadius = 0.1f;
-	spotight4.c_maxRadius = 5.f;
-	spotight4.c_fwdDirection = Vec3( -1.f, 0.f, 0.f );
-	spotight4.c_innerConeThreshold = 0.9f;
-	spotight4.c_outerConeThreshold = 0.85f;
-	m_lights.push_back( spotight4 );
+	if( m_showLights[ 7 ] )
+	{
+		Light spotight4;
+		spotight4.c_position = Vec3( 9.f, 4.f, 0.5f );
+		spotight4.c_color = Vec4( 1.f, 1.f, 1.f, 1.f );
+		spotight4.c_ambience = 0.5f;
+		spotight4.c_minRadius = 0.1f;
+		spotight4.c_maxRadius = 5.f;
+		spotight4.c_fwdDirection = Vec3( -1.f, 0.f, 0.f );
+		spotight4.c_innerConeThreshold = 0.9f;
+		spotight4.c_outerConeThreshold = 0.85f;
+		m_lights.push_back( spotight4 );
+	}
 }
 
 //-----------------------------------------------------------------------------------------------

@@ -388,3 +388,14 @@ void ChessPlayer::MouseControls()
 	}
 }
 
+//-----------------------------------------------------------------------------------------------
+std::string ChessPlayer::GetSelectedPieceName()
+{
+	if( !m_hasSelected )
+	{
+		return "";
+	}
+
+	return m_selectedPiece.m_definition->GetPieceName();
+}
+

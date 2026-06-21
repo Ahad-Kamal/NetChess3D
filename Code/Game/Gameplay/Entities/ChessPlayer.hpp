@@ -32,6 +32,8 @@ public:
 
 	void MouseControls();
 
+	std::string GetSelectedPieceName();
+
 private:
 	ChessPiece* m_pieceReference;
 	ChessPiece m_selectedPiece;

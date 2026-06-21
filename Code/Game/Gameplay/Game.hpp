@@ -79,18 +79,17 @@ public:
 
 	Vec3 m_sunDirection = Vec3( 3.f, 1.f, -2.f );
 	Vec4 m_sunColor = Vec4( 1.f, 1.f, 1.f, 0.85f );
-	/*float m_sunIntensity = 0.85f;
-	float m_ambientIntensity = 0.5f;*/
 
 	std::vector<Light> m_lights;
 
 private:
+	std::vector<bool> m_showLights;
 	Vertex m_startVerts[ 3 ];
 	float m_startAlpha = 255.f;
 	float m_time = 0.f;
 
-	int m_debugID = 0;;
+	int m_debugID = 0;
+	bool m_showGUI = false;
 	Rgba8 m_clearColor = Rgba8( 0, 0, 0, 1 );
 	SoundPlaybackID m_music;
-	bool m_showGUI = false;
 };
