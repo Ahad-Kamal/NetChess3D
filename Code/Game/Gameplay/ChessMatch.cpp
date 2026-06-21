@@ -201,6 +201,25 @@ IntVec2 ChessMatch::ConvertChessCoordToIntCoord( std::string const& chessCoord )
 }
 
 //-----------------------------------------------------------------------------------------------
+std::string ChessMatch::ConvertIntCoordToChessCoord( IntVec2 intCoord )
+{
+	std::string yCoord = std::to_string( intCoord.y + 1 );
+
+	switch( intCoord.x )
+	{
+		case 0:	return "a" + yCoord;
+		case 1: return "b" + yCoord;
+		case 2: return "c" + yCoord;
+		case 3: return "d" + yCoord;
+		case 4: return "e" + yCoord;
+		case 5: return "f" + yCoord;
+		case 6: return "g" + yCoord;
+		case 7: return "h" + yCoord;
+		default: return "";
+	}
+}
+
+//-----------------------------------------------------------------------------------------------
 bool ChessMatch::IsChessOverrideValid( std::string const& boardString )
 {
 	bool isValid = true;
@@ -419,7 +438,11 @@ bool ChessMatch::Event_ChessMove( EventArgs& args )
 	{
 		chessMatch->m_currentPlayerTurn = TEAM_PLAYER_1;
 	}
-	g_game->m_player->TogglePOVSide();
+
+	if( g_game->m_player->m_cameraMode == CameraMode::POV )
+	{
+		g_game->m_player->TogglePOVSide();
+	}
 	chessMatch->PrintBoardState();
 	chessMatch->m_turnCount++;
 
