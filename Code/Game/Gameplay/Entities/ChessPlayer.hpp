@@ -1,6 +1,7 @@
 #pragma once
 #include "Game/Gameplay/Entity.hpp"
 #include "Game/Gameplay/Entities/ChessPiece.hpp"
+#include "Engine/Math/IntVec2.hpp"
 
 
 //-----------------------------------------------------------------------------------------------
@@ -26,15 +27,20 @@ public:
 
 	void ToggleCameraMode();
 	void TogglePOVSide();
-	void CameraControlsKeyboard( float deltaSeconds );
-	void CameraControlsController( float deltaSeconds );
+	void KeyboardControls( float deltaSeconds );
+	void ControllerControls( float deltaSeconds );
 
 	void MouseControls();
+
+private:
+	ChessPiece* m_pieceReference;
+	ChessPiece m_selectedPiece;
+
+	bool m_validMove = false;
+	bool m_isTeleporting = false;
 
 public:
 	bool m_hasSelected = false;
 
-private:
 	CameraMode m_cameraMode = CameraMode::FREE;
-	ChessPiece m_selectedPiece;
 };

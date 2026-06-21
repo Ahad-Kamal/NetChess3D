@@ -100,11 +100,25 @@ void ChessPiece::Update()
 
 	if( m_team == TEAM_PLAYER_1 )
 	{
-		m_color = Rgba8( 255, 25, 25 );
+		if( m_isSelected )
+		{
+			m_color = Rgba8( 100, 0, 0 );
+		}
+		else
+		{
+			m_color = Rgba8( 255, 25, 25 );
+		}
 	}
 	else
 	{
-		m_color = Rgba8( 0, 100, 255 );
+		if( m_isSelected )
+		{
+			m_color = Rgba8( 0, 25, 100 );
+		}
+		else
+		{
+			m_color = Rgba8( 0, 100, 255 );
+		}
 	}
 }
 
@@ -116,7 +130,7 @@ void ChessPiece::Render() const
 	Texture* normalTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/Bricks_n.png" );
 	Texture* specGlossEmitTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/Bricks_sge.png" );
 
-	g_engine->m_render->RenderSetup( diffuseTexture, BlendMode::OPAQUE, GetModelToWorldTransform(), m_color );
+	g_engine->m_render->RenderSetup( diffuseTexture, BlendMode::ALPHA, GetModelToWorldTransform(), m_color );
 	Vec3 normalizedLighting = g_game->m_sunDirection.GetNormalized();
 	SetLightConstants( normalizedLighting, g_game->m_sunColor, g_game->m_lights );
 
@@ -227,7 +241,7 @@ bool ChessPiece::CheckMoveForMe( IntVec2 coordToMoveTo, bool isCapturing /*= fal
 }
 
 //-----------------------------------------------------------------------------------------------
-bool ChessPiece::CheckMoveForPawn( ChessPiece* pawn, IntVec2 currentCoord, IntVec2 coordToMoveTo, bool isCapturing, bool isTeleporting /*= false*/ )
+bool ChessPiece::CheckMoveForPawn( ChessPiece* const pawn, IntVec2 currentCoord, IntVec2 coordToMoveTo, bool isCapturing, bool isTeleporting /*= false*/ )
 {
 	int xDifference = coordToMoveTo.x - currentCoord.x;
 	int yDifference = coordToMoveTo.y - currentCoord.y;

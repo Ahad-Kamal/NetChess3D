@@ -63,7 +63,7 @@ void ChessBoard::Update()
 		//DebugAddWorldSphere( raycast.m_impactPos, 0.1f, 0.001f );
 		m_hitTile = GetCoordFromPosition( Vec2( raycast.m_impactPos ) );
 		ChessPiece* piece = GetPieceAtCoord( m_hitTile );
-		if( piece )
+		if( piece && piece->m_team == m_owner->m_currentPlayerTurn )
 		{
 			if( piece->m_team == TEAM_PLAYER_1 )
 			{

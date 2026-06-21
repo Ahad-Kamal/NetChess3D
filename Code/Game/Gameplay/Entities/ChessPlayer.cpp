@@ -48,8 +48,8 @@ void ChessPlayer::Update( [[maybe_unused]] float deltaSeconds )
 			ToggleCameraMode();
 		}
 
-		CameraControlsKeyboard( systemDeltaSeconds );
-		CameraControlsController( systemDeltaSeconds );
+		KeyboardControls( systemDeltaSeconds );
+		ControllerControls( systemDeltaSeconds );
 		MouseControls();
 	}
 
@@ -61,6 +61,21 @@ void ChessPlayer::Update( [[maybe_unused]] float deltaSeconds )
 		if( selectingTile != IntVec2( -1, -1 ) )
 		{
 			m_selectedPiece.m_position = Vec3( board->GetTileCenterFromCoord( selectingTile ) );
+			ChessPiece* capturingPiece = board->GetPieceAtCoord( selectingTile );
+			bool isCapturing = capturingPiece;
+
+			if( isCapturing && capturingPiece->m_team == m_selectedPiece.m_team )
+			{
+				m_validMove = false;
+			}
+			else if( m_pieceReference->CheckMoveForMe( selectingTile, isCapturing, m_isTeleporting ) )
+			{
+				m_validMove = true;
+			}
+			else
+			{
+				m_validMove = false;
+			}
 		}
 	}
 
@@ -71,7 +86,9 @@ void ChessPlayer::Update( [[maybe_unused]] float deltaSeconds )
 //-----------------------------------------------------------------------------------------------
 void ChessPlayer::Render() const
 {
-	if( m_hasSelected )
+	g_engine->m_render->BindShader( g_engine->m_render->GetDefaultShader() );
+
+	if( m_hasSelected && m_validMove )
 	{
 		m_selectedPiece.Render();
 	}
@@ -131,8 +148,17 @@ void ChessPlayer::TogglePOVSide()
 }
 
 //-----------------------------------------------------------------------------------------------
-void ChessPlayer::CameraControlsKeyboard( float deltaSeconds )
+void ChessPlayer::KeyboardControls( float deltaSeconds )
 {
+	if( g_engine->m_input->IsKeyDown( KEYCODE_CTRL ) )
+	{
+		m_isTeleporting = true;
+	}
+	else
+	{
+		m_isTeleporting = false;
+	}
+
 	if( m_cameraMode != CameraMode::FREE )
 	{
 		m_velocity = Vec3();
@@ -221,7 +247,7 @@ void ChessPlayer::CameraControlsKeyboard( float deltaSeconds )
 }
 
 //-----------------------------------------------------------------------------------------------
-void ChessPlayer::CameraControlsController( float deltaSeconds )
+void ChessPlayer::ControllerControls( float deltaSeconds )
 {
 	if( m_cameraMode != CameraMode::FREE )
 	{
@@ -318,11 +344,13 @@ void ChessPlayer::MouseControls()
 		if( selectingTile != IntVec2( -1, -1 ) )
 		{
 			ChessPiece* piece = board->GetPieceAtCoord( selectingTile );
-			if( piece )
+			if( piece && piece->m_team == g_game->m_chessMatch->m_currentPlayerTurn )
 			{
 				m_selectedPiece = ChessPiece( piece->m_definition, piece->m_team, board );
 				m_selectedPiece.m_color.a = 100;
 				m_hasSelected = true;
+				piece->m_isSelected = true;
+				m_pieceReference = piece;
 			}
 		}
 	}
@@ -331,6 +359,8 @@ void ChessPlayer::MouseControls()
 	{
 		m_selectedPiece = ChessPiece();
 		m_hasSelected = false;
+		m_pieceReference->m_isSelected = false;
+		m_pieceReference = nullptr;
 	}
 }
 

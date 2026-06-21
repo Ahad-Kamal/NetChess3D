@@ -24,6 +24,5 @@ public:
 	Vec3	m_position;
 	Vec3	m_velocity;
 	EulerAngles m_orientation;
-	float	m_angualrVelocity = 0.f; // spin rate, in degrees per second
 	Rgba8	m_color = Rgba8::WHITE;
 };
