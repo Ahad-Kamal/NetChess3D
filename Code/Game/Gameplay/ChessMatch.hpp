@@ -8,6 +8,7 @@
 //-----------------------------------------------------------------------------------------------
 class ChessMatch
 {
+	friend class ChessPlayer;
 public:
 	ChessMatch();
 	~ChessMatch();
@@ -17,11 +18,13 @@ public:
 
 	ChessBoard* GetBoard();
 
+
 private:
 	void PrintBoardState();
 	void GetPiecesOnRow( std::string& rowString, int rowNumber );
 
 	static IntVec2 ConvertChessCoordToIntCoord( std::string const& chessCoord );
+	static std::string ConvertIntCoordToChessCoord( IntVec2 intCoord );
 	static bool IsChessOverrideValid( std::string const& boardString );
 
 	static bool Event_ChessMove( EventArgs& args );

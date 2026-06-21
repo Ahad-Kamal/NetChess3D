@@ -4,6 +4,8 @@
 #include "Game/Gameplay/ChessMatch.hpp"
 #include "Engine/Core/Engine.hpp"
 #include "Engine/Core/Clock.hpp"
+#include "Engine/Core/NamedStrings.hpp"
+#include "Engine/Core/EventSystem.hpp"
 #include "Engine/Renderer/Camera.hpp"
 #include "Engine/Math/MathUtils.hpp"
 
@@ -337,6 +339,28 @@ void ChessPlayer::ControllerControls( float deltaSeconds )
 //-----------------------------------------------------------------------------------------------
 void ChessPlayer::MouseControls()
 {
+	if( g_engine->m_input->WasKeyJustPressed( KEYCODE_LEFT_MOUSE ) && m_hasSelected )
+	{
+		ChessBoard* board = g_game->m_chessMatch->GetBoard();
+		IntVec2 startingTile = board->GetCoordFromPosition( Vec2( m_pieceReference->m_position ) );
+		IntVec2 selectingTile = board->m_hitTile;
+
+		EventArgs args;
+		args.SetValue( "from", ChessMatch::ConvertIntCoordToChessCoord( startingTile ) );
+		args.SetValue( "to", ChessMatch::ConvertIntCoordToChessCoord( selectingTile ) );
+		std::string teleport = m_isTeleporting ? "true" : "false";
+		args.SetValue( "teleport", teleport );
+
+		bool moveOccured = g_game->m_chessMatch->Event_ChessMove( args );
+		if( moveOccured )
+		{
+			m_selectedPiece = ChessPiece();
+			m_hasSelected = false;
+			m_pieceReference->m_isSelected = false;
+			m_pieceReference = nullptr;
+		}
+	}
+
 	if( g_engine->m_input->WasKeyJustPressed( KEYCODE_LEFT_MOUSE ) && !m_hasSelected )
 	{
 		ChessBoard* board = g_game->m_chessMatch->GetBoard();
