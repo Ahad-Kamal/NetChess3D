@@ -124,7 +124,7 @@ void ChessPlayer::ToggleCameraMode()
 		else
 		{
 			m_position = Vec3( 4.f, 11.25f, 4.f );
-			m_orientation = EulerAngles( 90.f, 30.f, 270.f );
+			m_orientation = EulerAngles( 270.f, 30.f, 0.f );
 		}
 	}
 	else if( m_cameraMode == CameraMode::SPECTATOR )
