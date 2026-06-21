@@ -146,26 +146,29 @@ void ChessPiece::Render() const
 	}
 
 	// Debug Rendering
-	/*VertexList tempVerts;
-	if( m_definition->GetPieceType() == ChessPieceType::PAWN )
+	if( g_game->m_chessMatch->m_showDebug )
 	{
-		AddVertsForCylinder3D( tempVerts, m_position, Vec3( m_position.x, m_position.y, m_position.z + 1.1f ), 0.25f );
+		VertexList tempVerts;
+		if( m_definition->GetPieceType() == ChessPieceType::PAWN )
+		{
+			AddVertsForCylinder3D( tempVerts, m_position, Vec3( m_position.x, m_position.y, m_position.z + 1.1f ), 0.25f );
+		}
+		else
+		{
+			AddVertsForCylinder3D( tempVerts, m_position, Vec3( m_position.x, m_position.y, m_position.z + 1.3f ), 0.3f );
+		}
+
+		g_engine->m_render->ChangeRasterizerState( RasterizerMode::WIREFRAME_CULL_NONE );
+
+		g_engine->m_render->BindShader( g_engine->m_render->GetDefaultShader() );
+		g_engine->m_render->RenderSetup();
+		g_engine->m_render->DrawVertexArray( tempVerts );
+
+		Shader* blinnPhongShader = g_engine->m_render->CreateOrGetShader( "Data/Shaders/BlinnPhong", VertexType::VERTEX_PCUTBN );
+		g_engine->m_render->BindShader( blinnPhongShader );
+
+		g_engine->m_render->ChangeRasterizerState( RasterizerMode::SOLID_CULL_BACK );
 	}
-	else
-	{
-		AddVertsForCylinder3D( tempVerts, m_position, Vec3( m_position.x, m_position.y, m_position.z + 1.3f ), 0.3f );
-	}
-
-	g_engine->m_render->ChangeRasterizerState( RasterizerMode::WIREFRAME_CULL_NONE );
-
-	g_engine->m_render->BindShader( g_engine->m_render->GetDefaultShader() );
-	g_engine->m_render->RenderSetup();
-	g_engine->m_render->DrawVertexArray( tempVerts );
-
-	Shader* blinnPhongShader = g_engine->m_render->CreateOrGetShader( "Data/Shaders/BlinnPhong", VertexType::VERTEX_PCUTBN );
-	g_engine->m_render->BindShader( blinnPhongShader );
-
-	g_engine->m_render->ChangeRasterizerState( RasterizerMode::SOLID_CULL_BACK );*/
 }
 
 //-----------------------------------------------------------------------------------------------

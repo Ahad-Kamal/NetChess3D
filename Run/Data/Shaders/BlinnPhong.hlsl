@@ -173,13 +173,22 @@ float4 PixelMain( PixelInput input ) : SV_Target0
 	float sunIntensity = c_sunColor.a;
 	float3 pixelToLightNormal = -c_sunDirection;
 	float sunlightStrength = sunIntensity * saturate( dot( worldMicroNormal, pixelToLightNormal ) );
-	totalDiffuseLighting += sunColor * sunlightStrength;
+	
+	if( c_debugID != 13 )
+	{
+		totalDiffuseLighting += sunColor * sunlightStrength;	  
+	}
 	
 	// Sunlight (Specular)
 	float3 halfNormal = normalize( pixelToLightNormal + pixelToCameraNormal );
     float sunSpecularDotProduct = saturate( dot( worldMicroNormal, halfNormal ) );
 	float sunSpecularStrength = sunIntensity * glossiness * pow( sunSpecularDotProduct, specularExponent );
-	totalSpecularLighting += sunColor * sunSpecularStrength;
+	
+    if( c_debugID != 13 )
+    {
+        totalSpecularLighting += sunColor * sunSpecularStrength;
+    }
+	
     float4 lightColor = float4( ( ambientLight + sunlightStrength ) * sunColor, 1 );
 	
 	int numLights = min( c_numLights, MAX_LIGHTS );
@@ -235,34 +244,50 @@ float4 PixelMain( PixelInput input ) : SV_Target0
     }
     else if( c_debugID == 3 )
     {
-		finalColor.rgb = float3( input.uv.x, input.uv.y, 0 );
+        finalColor = specGlossEmitTexel;
     }
     else if( c_debugID == 4 )
     {
-		finalColor.rgb = EncodeXYZtoRGB( input.worldTangent.xyz );
+		finalColor.rgb = float3( input.uv.x, input.uv.y, 0 );
     }
     else if( c_debugID == 5 )
     {
-		finalColor.rgb = EncodeXYZtoRGB( input.worldBitangent.xyz );
+		finalColor.rgb = EncodeXYZtoRGB( input.worldTangent.xyz );
     }
     else if( c_debugID == 6 )
     {
-        finalColor.rgb = EncodeXYZtoRGB( input.worldNormal.xyz );
+		finalColor.rgb = EncodeXYZtoRGB( input.worldBitangent.xyz );
     }
     else if( c_debugID == 7 )
     {
-        finalColor.rgb = EncodeXYZtoRGB( tbnMicroNormal.xyz );
+        finalColor.rgb = EncodeXYZtoRGB( input.worldNormal.xyz );
     }
     else if( c_debugID == 8 )
+    {
+        finalColor.rgb = EncodeXYZtoRGB( tbnMicroNormal.xyz );
+    }
+    else if( c_debugID == 9 )
     {
         float directionalLight = sunIntensity * saturate( dot( input.worldNormal, -c_sunDirection ) );
         float4 lightColor = float4( ( ambientLight + directionalLight ).xxx, 1 );
         finalColor.rgb = EncodeXYZtoRGB( lightColor.xyz );
     }
-    else if( c_debugID == 9 )
+    else if( c_debugID == 10 )
     {
         finalColor.rgb = EncodeXYZtoRGB( lightColor.xyz );
     }
+    else if( c_debugID == 11 )
+    {
+        finalColor.rgb = totalDiffuseLighting;
+    }
+	else if( c_debugID == 12 )
+	{
+		finalColor.rgb = totalSpecularLighting;
+	}
+	else if( c_debugID == 13 )
+	{
+		finalColor.rgb = totalDiffuseLighting + totalSpecularLighting;
+	}
 	
     return finalColor;
 }

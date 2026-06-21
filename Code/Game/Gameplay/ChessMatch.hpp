@@ -33,6 +33,7 @@ private:
 public:
 	ChessTeam m_currentPlayerTurn = TEAM_PLAYER_1;
 	unsigned char m_turnCount = 1;
+	bool m_showDebug = false;
 
 private:
 	ChessBoard* m_chessBoard;
