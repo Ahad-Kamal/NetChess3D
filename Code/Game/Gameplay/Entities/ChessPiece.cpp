@@ -215,7 +215,7 @@ Mat44 ChessPiece::GetModelToWorldTransform() const
 }
 
 //-----------------------------------------------------------------------------------------------
-bool ChessPiece::CheckMoveForMe( IntVec2 coordToMoveTo, bool isCapturing /*= false*/, bool isTeleporting /*= false*/ )
+bool ChessPiece::CheckMoveForMe( IntVec2 coordToMoveTo, bool isCapturing /*= false*/, bool isTeleporting /*= false*/, bool isFiring /*= false*/  )
 {
 	IntVec2 currentCoord = m_board->GetCoordFromPosition( Vec2( m_position ) );
 	switch( m_definition->GetPieceType() )
@@ -236,7 +236,7 @@ bool ChessPiece::CheckMoveForMe( IntVec2 coordToMoveTo, bool isCapturing /*= fal
 			return CheckMoveForQueen( this, currentCoord, coordToMoveTo, isTeleporting );
 
 		case ChessPieceType::KING:
-			return CheckMoveForKing( this, currentCoord, coordToMoveTo );
+			return CheckMoveForKing( this, currentCoord, coordToMoveTo, isFiring );
 
 		default:
 			return false;
@@ -643,7 +643,7 @@ bool ChessPiece::CheckMoveForQueen( ChessPiece* queen, IntVec2 currentCoord, Int
 }
 
 //-----------------------------------------------------------------------------------------------
-bool ChessPiece::CheckMoveForKing( ChessPiece* king, IntVec2 currentCoord, IntVec2 coordToMoveTo )
+bool ChessPiece::CheckMoveForKing( ChessPiece* king, IntVec2 currentCoord, IntVec2 coordToMoveTo, bool isFiring /*= false*/ )
 {
 	int xDifference = coordToMoveTo.x - currentCoord.x;
 	int yDifference = coordToMoveTo.y - currentCoord.y;
@@ -757,7 +757,10 @@ bool ChessPiece::CheckMoveForKing( ChessPiece* king, IntVec2 currentCoord, IntVe
 			ChessPiece* blockingPiece = king->m_board->GetPieceAtCoord( IntVec2( currentCoord.x + 3, currentCoord.y ) );
 			if( blockingPiece && blockingPiece->m_definition->GetPieceType() == ChessPieceType::ROOK && blockingPiece->m_timesMoved == 0 )
 			{
-				king->m_board->MovePiece( blockingPiece, IntVec2( currentCoord.x + 1, currentCoord.y ) );
+				if( isFiring )
+				{
+					king->m_board->MovePiece( blockingPiece, IntVec2( currentCoord.x + 1, currentCoord.y ) );
+				}
 			}
 		}
 		else if( isCastling && xDifference == -2 )
@@ -774,7 +777,10 @@ bool ChessPiece::CheckMoveForKing( ChessPiece* king, IntVec2 currentCoord, IntVe
 			ChessPiece* blockingPiece = king->m_board->GetPieceAtCoord( IntVec2( currentCoord.x - 4, currentCoord.y ) );
 			if( blockingPiece && blockingPiece->m_definition->GetPieceType() == ChessPieceType::ROOK && blockingPiece->m_timesMoved == 0 )
 			{
-				king->m_board->MovePiece( blockingPiece, IntVec2( currentCoord.x - 1, currentCoord.y ) );
+				if( isFiring )
+				{
+					king->m_board->MovePiece( blockingPiece, IntVec2( currentCoord.x - 1, currentCoord.y ) );
+				}
 			}
 		}
 	}
@@ -794,7 +800,10 @@ bool ChessPiece::CheckMoveForKing( ChessPiece* king, IntVec2 currentCoord, IntVe
 			ChessPiece* blockingPiece = king->m_board->GetPieceAtCoord( IntVec2( currentCoord.x + 4, currentCoord.y ) );
 			if( blockingPiece && blockingPiece->m_definition->GetPieceType() == ChessPieceType::ROOK && blockingPiece->m_timesMoved == 0 )
 			{
-				king->m_board->MovePiece( blockingPiece, IntVec2( currentCoord.x + 1, currentCoord.y ) );
+				if( isFiring )
+				{
+					king->m_board->MovePiece( blockingPiece, IntVec2( currentCoord.x + 1, currentCoord.y ) );
+				}
 			}
 		}
 		else if( isCastling && xDifference == -2 )
@@ -811,7 +820,10 @@ bool ChessPiece::CheckMoveForKing( ChessPiece* king, IntVec2 currentCoord, IntVe
 			ChessPiece* blockingPiece = king->m_board->GetPieceAtCoord( IntVec2( currentCoord.x - 3, currentCoord.y ) );
 			if( blockingPiece && blockingPiece->m_definition->GetPieceType() == ChessPieceType::ROOK && blockingPiece->m_timesMoved == 0 )
 			{
-				king->m_board->MovePiece( blockingPiece, IntVec2( currentCoord.x - 1, currentCoord.y ) );
+				if( isFiring )
+				{
+					king->m_board->MovePiece( blockingPiece, IntVec2( currentCoord.x - 1, currentCoord.y ) );
+				}
 			}
 		}
 	}
