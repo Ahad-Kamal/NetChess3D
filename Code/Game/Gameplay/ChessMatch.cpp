@@ -396,7 +396,7 @@ bool ChessMatch::Event_ChessMove( EventArgs& args )
 	{
 		isCapturing = true;
 	}
-	if( !( fromPiece->CheckMoveForMe( toCoord, isCapturing, isTeleporting ) ) )
+	if( !( fromPiece->CheckMoveForMe( toCoord, isCapturing, isTeleporting, true ) ) )
 	{
 		std::string errorString = "Invalid move for piece type " + fromPiece->m_definition->GetPieceName() + "!";
 		g_engine->m_devConsole->AddLine( DevConsole::ERRORS, errorString );
