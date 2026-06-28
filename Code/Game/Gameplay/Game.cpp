@@ -138,12 +138,15 @@ void Game::Render() const
 		return;
 	}
 
-	RenderNonChessEntities();
+	//RenderNonChessEntities();
 
+	g_engine->m_render->BeginCamera( *m_worldCamera );
 	Shader* blinnPhongShader = renderer->CreateOrGetShader( "Data/Shaders/BlinnPhong", VertexType::VERTEX_PCUTBN );
 	renderer->BindShader( blinnPhongShader );
+	m_testObj->Render();
 	m_chessMatch->Render();
 	m_player->Render();
+	g_engine->m_render->EndCamera( *m_worldCamera );
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -843,6 +846,7 @@ void Game::ObjTesting()
 	VertexList verts;
 	IndexList indexes;
 	LoadObjFromFile( verts, indexes, "Data/Models/luigi.obj" );
+	GenerateNormalsPerSurface( verts );
 
 	m_testObj = new Prop( Vec3( 50.f, 10.f, 17.5f ), EulerAngles( 180.f, 0.f, 90.f ) );
 	m_testObj->m_vertexes = verts;
