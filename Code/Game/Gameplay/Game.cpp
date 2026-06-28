@@ -846,7 +846,7 @@ void Game::ObjTesting()
 	VertexList verts;
 	IndexList indexes;
 	LoadObjFromFile( verts, indexes, "Data/Models/luigi.obj" );
-	GenerateNormalsPerSurface( verts );
+	GenerateNormalsPerVertex( verts, indexes );
 
 	m_testObj = new Prop( Vec3( 50.f, 10.f, 17.5f ), EulerAngles( 180.f, 0.f, 90.f ) );
 	m_testObj->m_vertexes = verts;
