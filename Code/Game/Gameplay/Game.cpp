@@ -796,19 +796,19 @@ void Game::CreateGrid()
 		if( yPos == 0.f )
 		{
 			AABB3 bounds = AABB3( -100.f, -0.1f, -0.1f, 100.f, 0.1f, 0.1f );
-			AddVertsForCube( m_grid->m_vertexes, bounds, Rgba8::RED );
+			AddVertsForCube( m_grid->m_vertexes, m_grid->m_indices, bounds, Rgba8::RED );
 		}
 		else if( fmodf( yPos, 5.f ) == 0.f )
 		{
 			AABB3 bounds = AABB3( -100.f, -0.05f, -0.05f, 100.f, 0.05f, 0.05f );
 			bounds.Translate( Vec3( 0.f, yPos, 0.f ) );
-			AddVertsForCube( m_grid->m_vertexes, bounds, Rgba8( 150, 0, 0 ) );
+			AddVertsForCube( m_grid->m_vertexes, m_grid->m_indices, bounds, Rgba8( 150, 0, 0 ) );
 		}
 		else
 		{
 			AABB3 bounds = AABB3( -100.f, -0.025f, -0.025f, 100.f, 0.025f, 0.025f );
 			bounds.Translate( Vec3( 0.f, yPos, 0.f ) );
-			AddVertsForCube( m_grid->m_vertexes, bounds, Rgba8::DARK_GREY );
+			AddVertsForCube( m_grid->m_vertexes, m_grid->m_indices, bounds, Rgba8::DARK_GREY );
 		}
 		
 		yPos += 1.f;
@@ -844,11 +844,14 @@ void Game::CreateGrid()
 void Game::ObjTesting()
 {
 	VertexList verts;
-	IndexList indexes;
-	LoadObjFromFile( verts, indexes, "Data/Models/luigi.obj" );
-	GenerateNormalsPerVertex( verts, indexes );
+	IndexList indices;
+	LoadObjFromFile( verts, indices, "Data/Models/luigi.obj" );
+	indices.clear();
+	Indexify( verts, indices );
+	GenerateNormalsPerVertex( verts, indices );
 
 	m_testObj = new Prop( Vec3( 50.f, 10.f, 17.5f ), EulerAngles( 180.f, 0.f, 90.f ) );
 	m_testObj->m_vertexes = verts;
+	m_testObj->m_indices = indices;
  	m_testObj->m_texture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/luigi_grp.png" );
 }

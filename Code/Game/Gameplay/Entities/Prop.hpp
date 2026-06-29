@@ -2,6 +2,7 @@
 #include <vector>
 #include "Game/Gameplay/Entity.hpp"
 #include "Engine/Core/Rgba8.hpp"
+#include "Engine/Core/VertexUtils.hpp"
 
 
 //-----------------------------------------------------------------------------------------------
@@ -20,7 +21,8 @@ public:
 	void Render() const override;
 
 public:
-	std::vector<Vertex> m_vertexes;
+	VertexList			m_vertexes;
+	IndexList			m_indices;
 	Rgba8				m_color = Rgba8::WHITE;
 	Texture*			m_texture = nullptr;
 };

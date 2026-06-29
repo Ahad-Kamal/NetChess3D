@@ -31,6 +31,6 @@ void Prop::Render() const
 	g_engine->m_render->SetBlendStateIfChanged();
 	g_engine->m_render->BindTexture( m_texture );*/
 	g_engine->m_render->RenderSetup( m_texture, BlendMode::OPAQUE, GetModelToWorldTransform(), m_color );
-	g_engine->m_render->DrawVertexArray( m_vertexes );
+	g_engine->m_render->DrawVertexArray( m_vertexes, m_indices );
 }
 
