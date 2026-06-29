@@ -849,6 +849,7 @@ void Game::ObjTesting()
 	indices.clear();
 	Indexify( verts, indices );
 	GenerateNormalsPerVertex( verts, indices );
+	GenerateTangentsFromUVs( verts, indices );
 
 	m_testObj = new Prop( Vec3( 50.f, 10.f, 17.5f ), EulerAngles( 180.f, 0.f, 90.f ) );
 	m_testObj->m_vertexes = verts;
