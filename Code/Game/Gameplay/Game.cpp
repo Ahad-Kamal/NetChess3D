@@ -845,11 +845,12 @@ void Game::ObjTesting()
 {
 	VertexList verts;
 	IndexList indices;
-	LoadObjFromFile( verts, indices, "Data/Models/luigi.obj" );
-	indices.clear();
+	LoadObjFromFile( verts, "Data/Models/luigi.obj" );
+	//indices.clear();
 	Indexify( verts, indices );
 	GenerateNormalsPerVertex( verts, indices );
 	GenerateTangentsFromUVs( verts, indices );
+	//GenerateTangentsArbitrary( verts );
 
 	m_testObj = new Prop( Vec3( 50.f, 10.f, 17.5f ), EulerAngles( 180.f, 0.f, 90.f ) );
 	m_testObj->m_vertexes = verts;
