@@ -32,6 +32,8 @@ App::App()
 	SubscribeEventCallbackFunction( "Quit", EventQuit );
 
 	DebugRenderSystemStartup( m_debugConfig );
+
+	g_engine->m_networkSys->StartServer();
 }
 
 //-----------------------------------------------------------------------------------------------
