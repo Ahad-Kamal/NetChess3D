@@ -23,6 +23,7 @@ App::App()
 	EngineConfig config;
 	config.m_windowConfig.m_clientAspect = 2.f;
 	config.m_windowConfig.m_windowTitle = "NetChess3D";
+	config.m_networkConfig.m_isEnabled = true;
 
 	g_engine = new Engine( config );
 	g_game = new Game();
