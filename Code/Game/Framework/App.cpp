@@ -34,7 +34,7 @@ App::App()
 	DebugRenderSystemStartup( m_debugConfig );
 
 	//g_engine->m_networkSys->StartServer();
-	g_engine->m_networkSys->StartClient();
+	//g_engine->m_networkSys->StartClient();
 }
 
 //-----------------------------------------------------------------------------------------------
