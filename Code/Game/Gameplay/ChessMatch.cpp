@@ -13,10 +13,34 @@ ChessMatch::ChessMatch()
 	m_chessBoard = new ChessBoard( this );
 
 	PrintBoardState();
+
 	SubscribeEventCallbackFunction( "ChessMove", Event_ChessMove );
 	SubscribeEventCallbackFunction( "ChessOverride", Event_ChessOverride );
+	SubscribeEventCallbackFunction( "ChessBegin", Event_ChessBegin );
+	SubscribeEventCallbackFunction( "ChessValidate", Event_ChessValidate );
+	SubscribeEventCallbackFunction( "ChessResign", Event_ChessResign );
+	SubscribeEventCallbackFunction( "ChessOfferDraw", Event_ChessOfferDraw );
+	SubscribeEventCallbackFunction( "ChessAcceptDraw", Event_ChessAcceptDraw );
+	SubscribeEventCallbackFunction( "ChessRejectDraw", Event_ChessRejectDraw );
+	SubscribeEventCallbackFunction( "ChessListen", Command_ChessListen );
+	SubscribeEventCallbackFunction( "ChessConnect", Command_ChessConnect );
+	SubscribeEventCallbackFunction( "ChessDisconnect", Command_ChessDisconnect );
+	SubscribeEventCallbackFunction( "ChessServerInfo", Command_ChessServerInfo );
+	SubscribeEventCallbackFunction( "ChessPlayerInfo", Command_ChessPlayerInfo );
+
 	g_engine->m_devConsole->AddValidCommand( "ChessMove" );
 	g_engine->m_devConsole->AddValidCommand( "ChessOverride" );
+	g_engine->m_devConsole->AddValidCommand( "ChessBegin" );
+	g_engine->m_devConsole->AddValidCommand( "ChessValidate" );
+	g_engine->m_devConsole->AddValidCommand( "ChessResign" );
+	g_engine->m_devConsole->AddValidCommand( "ChessOfferDraw" );
+	g_engine->m_devConsole->AddValidCommand( "ChessAcceptDraw" );
+	g_engine->m_devConsole->AddValidCommand( "ChessRejectDraw" );
+	g_engine->m_devConsole->AddValidCommand( "ChessListen" );
+	g_engine->m_devConsole->AddValidCommand( "ChessConnect" );
+	g_engine->m_devConsole->AddValidCommand( "ChessDisconnect" );
+	g_engine->m_devConsole->AddValidCommand( "ChessServerInfo" );
+	g_engine->m_devConsole->AddValidCommand( "ChessPlayerInfo" );
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -481,4 +505,70 @@ bool ChessMatch::Event_ChessOverride( EventArgs& args )
 	g_game->m_chessMatch->PrintBoardState();
 
 	return true;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool ChessMatch::Event_ChessBegin( [[maybe_unused]] EventArgs& args )
+{
+	return false;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool ChessMatch::Event_ChessValidate( [[maybe_unused]] EventArgs& args )
+{
+	return false;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool ChessMatch::Event_ChessResign( [[maybe_unused]] EventArgs& args )
+{
+	return false;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool ChessMatch::Event_ChessOfferDraw( [[maybe_unused]] EventArgs& args )
+{
+	return false;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool ChessMatch::Event_ChessAcceptDraw( [[maybe_unused]] EventArgs& args )
+{
+	return false;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool ChessMatch::Event_ChessRejectDraw( [[maybe_unused]] EventArgs& args )
+{
+	return false;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool ChessMatch::Command_ChessListen( [[maybe_unused]] EventArgs& args )
+{
+	return false;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool ChessMatch::Command_ChessConnect( [[maybe_unused]] EventArgs& args )
+{
+	return false;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool ChessMatch::Command_ChessDisconnect( [[maybe_unused]] EventArgs& args )
+{
+	return false;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool ChessMatch::Command_ChessServerInfo( [[maybe_unused]] EventArgs& args )
+{
+	return false;
+}
+
+//-----------------------------------------------------------------------------------------------
+bool ChessMatch::Command_ChessPlayerInfo( [[maybe_unused]] EventArgs& args )
+{
+	return false;
 }

@@ -29,6 +29,20 @@ private:
 
 	static bool Event_ChessMove( EventArgs& args );
 	static bool Event_ChessOverride( EventArgs& args );
+	static bool Event_ChessBegin( EventArgs& args );
+	static bool Event_ChessValidate( EventArgs& args );
+
+	static bool Event_ChessResign( EventArgs& args );
+	static bool Event_ChessOfferDraw( EventArgs& args );
+	static bool Event_ChessAcceptDraw( EventArgs& args );
+	static bool Event_ChessRejectDraw( EventArgs& args );
+
+	static bool Command_ChessListen( EventArgs& args );
+	static bool Command_ChessConnect( EventArgs& args );
+	static bool Command_ChessDisconnect( EventArgs& args );
+
+	static bool Command_ChessServerInfo( EventArgs& args );
+	static bool Command_ChessPlayerInfo( EventArgs& args );
 
 public:
 	ChessTeam m_currentPlayerTurn = TEAM_PLAYER_1;
