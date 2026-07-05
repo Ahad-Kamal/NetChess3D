@@ -59,7 +59,6 @@ void Game::Startup()
 	m_worldCamera = new Camera();
 	m_screenCamera = new Camera();
 
-	//m_worldCamera->SetOrthoView( Vec2( -WORLD_CENTER_X, -WORLD_CENTER_Y ), Vec2( WORLD_CENTER_X, WORLD_CENTER_Y ) );
 	m_worldCamera->SetPerspectiveView( 2.f, 60.f, 0.1f, 1000.f );
 	m_worldCamera->SetCameraToRenderTransform( Mat44::DirectXCameraToRenderMatrix );
 
@@ -69,7 +68,6 @@ void Game::Startup()
 
 	g_engine->m_devConsole->PrintCommandsToConsole();
 	AddCommandsToDevConsole();
-	//AddControlsToDevConsole();
 
 	InitializeStartTriangleVerts();
 	TransformVertexArrayXY3D( 3, m_startVerts, 1.f, 0.f, Vec2( SCREEN_CENTER_X, SCREEN_CENTER_Y ) );
@@ -629,8 +627,20 @@ void Game::DeleteGarbageEntities()
 //-----------------------------------------------------------------------------------------------
 void Game::AddCommandsToDevConsole()
 {
+	g_engine->m_devConsole->AddLine( DevConsole::INFO_MAJOR, "Chess Commands" );
 	g_engine->m_devConsole->AddLine( DevConsole::INFO_MINOR, " ChessMove" );
 	g_engine->m_devConsole->AddLine( DevConsole::INFO_MINOR, " ChessOverride" );
+	g_engine->m_devConsole->AddLine( DevConsole::INFO_MINOR, " ChessBegin" );
+	g_engine->m_devConsole->AddLine( DevConsole::INFO_MINOR, " ChessValidate" );
+	g_engine->m_devConsole->AddLine( DevConsole::INFO_MINOR, " ChessResign" );
+	g_engine->m_devConsole->AddLine( DevConsole::INFO_MINOR, " ChessOfferDraw" );
+	g_engine->m_devConsole->AddLine( DevConsole::INFO_MINOR, " ChessAcceptDraw" );
+	g_engine->m_devConsole->AddLine( DevConsole::INFO_MINOR, " ChessRejectDraw" );
+	g_engine->m_devConsole->AddLine( DevConsole::INFO_MINOR, " ChessListen" );
+	g_engine->m_devConsole->AddLine( DevConsole::INFO_MINOR, " ChessConnect" );
+	g_engine->m_devConsole->AddLine( DevConsole::INFO_MINOR, " ChessDisconnect" );
+	g_engine->m_devConsole->AddLine( DevConsole::INFO_MINOR, " ChessServerInfo" );
+	g_engine->m_devConsole->AddLine( DevConsole::INFO_MINOR, " ChessPlayerInfo" );
 }
 
 //-----------------------------------------------------------------------------------------------
