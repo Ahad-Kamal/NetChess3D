@@ -544,15 +544,29 @@ bool ChessMatch::Event_ChessRejectDraw( [[maybe_unused]] EventArgs& args )
 }
 
 //-----------------------------------------------------------------------------------------------
-bool ChessMatch::Command_ChessListen( [[maybe_unused]] EventArgs& args )
+bool ChessMatch::Command_ChessListen( EventArgs& args )
 {
-	return false;
+	g_engine->m_networkSys->StopServer();
+
+	std::string portNumber = args.GetValue( "port", "3100" );
+	g_engine->m_networkSys->m_port = portNumber;
+
+	g_engine->m_networkSys->StartServer();
+	return true;
 }
 
 //-----------------------------------------------------------------------------------------------
-bool ChessMatch::Command_ChessConnect( [[maybe_unused]] EventArgs& args )
+bool ChessMatch::Command_ChessConnect( EventArgs& args )
 {
-	return false;
+	g_engine->m_networkSys->StopClient();
+
+	std::string remoteAddress = args.GetValue( "ip", "127.0.0.1" );
+	std::string portNumber = args.GetValue( "port", "3100" );
+	g_engine->m_networkSys->m_remoteAddress = remoteAddress;
+	g_engine->m_networkSys->m_port = portNumber;
+
+	g_engine->m_networkSys->StartClient();
+	return true;
 }
 
 //-----------------------------------------------------------------------------------------------
