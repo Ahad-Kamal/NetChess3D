@@ -59,7 +59,7 @@ void Game::Startup()
 	m_worldCamera = new Camera();
 	m_screenCamera = new Camera();
 
-	m_worldCamera->SetPerspectiveView( 2.f, 60.f, 0.1f, 1000.f );
+ 	m_worldCamera->SetPerspectiveView( g_engine->m_window->m_config.m_clientAspect, 60.f, 0.1f, 1000.f );
 	m_worldCamera->SetCameraToRenderTransform( Mat44::DirectXCameraToRenderMatrix );
 
 	m_screenCamera->SetOrthoView( Vec2( 0.f, 0.f ), Vec2( SCREEN_SIZE_X, SCREEN_SIZE_Y ) );
@@ -116,7 +116,7 @@ void Game::Update()
 	DeleteGarbageEntities();
 
 	m_screenCamera->SetOrthoView( Vec2( 0.f, 0.f ), Vec2( SCREEN_SIZE_X, SCREEN_SIZE_Y ) );
-	m_worldCamera->SetPerspectiveView( 2.f, 60.f, 0.1f, 100.f );
+	m_worldCamera->SetPerspectiveView( g_engine->m_window->m_config.m_clientAspect, 60.f, 0.1f, 100.f );
 }
 
 //-----------------------------------------------------------------------------------------------
