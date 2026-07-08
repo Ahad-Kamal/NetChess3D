@@ -21,7 +21,7 @@ Rgba8 g_clearColor = Rgba8( 20, 20, 20, 255 );
 App::App()
 {
 	EngineConfig config;
-	config.m_windowConfig.m_clientAspect = 2.f;
+	config.m_windowConfig.m_clientAspect = 0.9f;
 	config.m_windowConfig.m_windowTitle = "NetChess3D";
 	config.m_networkConfig.m_isEnabled = true;
 
