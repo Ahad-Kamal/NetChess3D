@@ -338,6 +338,34 @@ bool ChessMatch::IsChessOverrideValid( std::string const& boardString )
 //-----------------------------------------------------------------------------------------------
 bool ChessMatch::Event_ChessMove( EventArgs& args )
 {
+	// Remote checking
+	NetState netState = g_engine->m_networkSys->GetNetState();
+	int numClients = g_engine->m_networkSys->GetNumClients();
+	bool isRemote = args.GetValue( "remote", false );
+
+	if( numClients > 0 )
+	{
+		if( !isRemote )
+		{
+			if( netState == NET_STATE_SERVER_LISTENING ) // Server is player 1
+			{
+				if( g_game->m_chessMatch->m_currentPlayerTurn != TEAM_PLAYER_1 )
+				{
+					g_engine->m_devConsole->AddLine( DevConsole::ERRORS, "It is not your turn, it is currently player 2 (Blue)'s turn" );
+					return true;
+				}
+			}
+			else if( netState == NET_STATE_CLIENT_CONNECTED ) // Client is player 2
+			{
+				if( g_game->m_chessMatch->m_currentPlayerTurn != TEAM_PLAYER_2 )
+				{
+					g_engine->m_devConsole->AddLine( DevConsole::ERRORS, "It is not your turn, it is currently player 1 (Red)'s turn" );
+					return true;
+				}
+			}
+		}
+	}
+
 	// "from" and "to" args check
 	std::string fromChessCoord = args.GetValue( "from", "" );
 	std::string toChessCoord = args.GetValue( "to", "" );
@@ -505,6 +533,16 @@ bool ChessMatch::Event_ChessMove( EventArgs& args )
 	}
 	chessMatch->PrintBoardState();
 	chessMatch->m_turnCount++;
+
+	// Fire Remote Command
+	if( !isRemote )
+	{
+		if( ( netState == NET_STATE_SERVER_LISTENING && numClients > 0 ) || netState == NET_STATE_CLIENT_CONNECTED )
+		{
+			args.SetValue( "cmd", "ChessMove" );
+			g_engine->m_networkSys->Command_RemoteCmd( args );
+		}
+	}
 
 	return true;
 }
