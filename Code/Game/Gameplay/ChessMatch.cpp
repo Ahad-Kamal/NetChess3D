@@ -665,7 +665,7 @@ bool ChessMatch::Command_ChessDisconnect( EventArgs& args )
 	if( netState == NET_STATE_SERVER_LISTENING && numClients > 0 )
 	{
 		//networkSys->StopServer();
-		networkSys->m_stopTimer = new Timer( 3.0, &Clock::GetSystemClock() );
+		networkSys->m_stopTimer = new Timer( 2.0, &Clock::GetSystemClock() );
 		networkSys->m_stopTimer->Start();
 
 		if( isRemote )
@@ -685,7 +685,7 @@ bool ChessMatch::Command_ChessDisconnect( EventArgs& args )
 	else if( netState == NET_STATE_CLIENT_CONNECTED )
 	{
 		//networkSys->StopClient();
-		networkSys->m_stopTimer = new Timer( 3.0, &Clock::GetSystemClock() );
+		networkSys->m_stopTimer = new Timer( 2.0, &Clock::GetSystemClock() );
 		networkSys->m_stopTimer->Start();
 
 		if( isRemote )
