@@ -52,6 +52,7 @@ ChessMatch::~ChessMatch()
 //-----------------------------------------------------------------------------------------------
 void ChessMatch::Update()
 {
+	ReceiveRemoteComand();
 	m_chessBoard->Update();
 }
 
@@ -174,6 +175,41 @@ void ChessMatch::GetPiecesOnRow( std::string& rowString, int rowNumber )
 			}
 		}
 	}
+}
+
+//-----------------------------------------------------------------------------------------------
+void ChessMatch::ReceiveRemoteComand()
+{
+	NetworkSystem* networkSystem = g_engine->m_networkSys;
+
+	if( networkSystem->m_recvQueue.empty() )
+	{
+		return;
+	}
+
+	std::string remoteCommand;
+	
+	while( !networkSystem->m_recvQueue.empty() )
+	{
+		remoteCommand.push_back( networkSystem->m_recvQueue.front() );
+		networkSystem->m_recvQueue.pop_front();
+	}
+
+	Strings cmdAndArgs = SplitStringOnDelimiter( remoteCommand, ' ' );
+	std::string command = cmdAndArgs[ 0 ];
+	EventArgs args;
+	for( unsigned int argIndex = 1; argIndex < cmdAndArgs.size(); argIndex++ )
+	{
+		Strings keyPair = SplitStringOnDelimiter( cmdAndArgs[ argIndex ], '=' );
+		if( keyPair.size() != 2 )
+		{
+			continue;
+		}
+
+		args.SetValue( keyPair[ 0 ], keyPair[ 1 ] );
+	}
+
+	g_engine->m_eventSys->FireEvent( command, args );
 }
 
 //-----------------------------------------------------------------------------------------------
