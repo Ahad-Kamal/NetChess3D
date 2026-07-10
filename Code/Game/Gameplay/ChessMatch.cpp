@@ -5,6 +5,8 @@
 #include "Engine/Core/Engine.hpp"
 #include "Engine/Core/StringUtils.hpp"
 #include "Engine/Core/NamedStrings.hpp"
+#include "Engine/Core/Clock.hpp"
+#include "Engine/Core/Timer.hpp"
 #include "Engine/Math/EulerAngles.hpp"
 
 //-----------------------------------------------------------------------------------------------
@@ -662,7 +664,9 @@ bool ChessMatch::Command_ChessDisconnect( EventArgs& args )
 
 	if( netState == NET_STATE_SERVER_LISTENING && numClients > 0 )
 	{
-		networkSys->StopServer();
+		//networkSys->StopServer();
+		networkSys->m_stopTimer = new Timer( 3.0, &Clock::GetSystemClock() );
+		networkSys->m_stopTimer->Start();
 
 		if( isRemote )
 		{
@@ -671,15 +675,18 @@ bool ChessMatch::Command_ChessDisconnect( EventArgs& args )
 			{
 				g_engine->m_devConsole->AddLine( Rgba8::WHITE, "Reason: " + reason );
 			}
+			g_engine->m_devConsole->AddLine( Rgba8::YELLOW, "Disconnecting..." );
 		}
 		else
 		{
-			g_engine->m_devConsole->AddLine( Rgba8::YELLOW, "Disconnected from Client" );
+			g_engine->m_devConsole->AddLine( Rgba8::YELLOW, "Disconnecting from Client..." );
 		}
 	}
 	else if( netState == NET_STATE_CLIENT_CONNECTED )
 	{
-		networkSys->StopClient();
+		//networkSys->StopClient();
+		networkSys->m_stopTimer = new Timer( 3.0, &Clock::GetSystemClock() );
+		networkSys->m_stopTimer->Start();
 
 		if( isRemote )
 		{
@@ -688,10 +695,11 @@ bool ChessMatch::Command_ChessDisconnect( EventArgs& args )
 			{
 				g_engine->m_devConsole->AddLine( Rgba8::WHITE, "Reason: " + reason );
 			}
+			g_engine->m_devConsole->AddLine( Rgba8::YELLOW, "Disconnecting..." );
 		}
 		else
 		{
-			g_engine->m_devConsole->AddLine( Rgba8::YELLOW, "Disconnected from Server" );
+			g_engine->m_devConsole->AddLine( Rgba8::YELLOW, "Disconnecting from Server..." );
 		}
 	}
 	else

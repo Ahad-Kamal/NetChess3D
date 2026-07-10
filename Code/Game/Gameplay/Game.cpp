@@ -35,6 +35,16 @@ Game::Game()
 //-----------------------------------------------------------------------------------------------
 Game::~Game()
 {
+	NetworkSystem* networkSys = g_engine->m_networkSys;
+	NetState netState = networkSys->GetNetState();
+	if( netState == NET_STATE_SERVER_LISTENING )
+	{
+		networkSys->StopServer();
+	}
+	else if( netState == NET_STATE_CLIENT_CONNECTING || netState == NET_STATE_CLIENT_CONNECTED )
+	{
+		networkSys->StopClient();
+	}
 	DeleteLightCBO();
 	ChessPieceDefinition::ClearPieceDefs();
 }
