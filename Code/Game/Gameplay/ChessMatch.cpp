@@ -644,9 +644,62 @@ bool ChessMatch::Command_ChessConnect( EventArgs& args )
 }
 
 //-----------------------------------------------------------------------------------------------
-bool ChessMatch::Command_ChessDisconnect( [[maybe_unused]] EventArgs& args )
+bool ChessMatch::Command_ChessDisconnect( EventArgs& args )
 {
-	return false;
+	bool isRemote = args.GetValue( "remote", false );
+	std::string reason = args.GetValue( "reason", "" );
+
+	NetworkSystem* networkSys = g_engine->m_networkSys;
+	NetState netState = networkSys->GetNetState();
+	int numClients = networkSys->GetNumClients();
+
+	// Fire Remote Command
+	if( !isRemote )
+	{
+		args.SetValue( "cmd", "ChessDisconnect" );
+		g_engine->m_networkSys->Command_RemoteCmd( args );
+	}
+
+	if( netState == NET_STATE_SERVER_LISTENING && numClients > 0 )
+	{
+		networkSys->StopServer();
+
+		if( isRemote )
+		{
+			g_engine->m_devConsole->AddLine( Rgba8::ORANGE, "Client has Disconnected" );
+			if( !reason.empty() )
+			{
+				g_engine->m_devConsole->AddLine( Rgba8::WHITE, "Reason: " + reason );
+			}
+		}
+		else
+		{
+			g_engine->m_devConsole->AddLine( Rgba8::YELLOW, "Disconnected from Client" );
+		}
+	}
+	else if( netState == NET_STATE_CLIENT_CONNECTED )
+	{
+		networkSys->StopClient();
+
+		if( isRemote )
+		{
+			g_engine->m_devConsole->AddLine( Rgba8::ORANGE, "Server has Disconnected" );
+			if( !reason.empty() )
+			{
+				g_engine->m_devConsole->AddLine( Rgba8::WHITE, "Reason: " + reason );
+			}
+		}
+		else
+		{
+			g_engine->m_devConsole->AddLine( Rgba8::YELLOW, "Disconnected from Server" );
+		}
+	}
+	else
+	{
+		return false;
+	}
+
+	return true;
 }
 
 //-----------------------------------------------------------------------------------------------
