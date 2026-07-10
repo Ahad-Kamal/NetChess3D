@@ -240,12 +240,12 @@ void ChessPlayer::KeyboardControls( float deltaSeconds )
 	//}
 
 	// Reset
-	if( g_engine->m_input->WasKeyJustPressed( 'H' ) )
+	/*if( g_engine->m_input->WasKeyJustPressed( 'H' ) )
 	{
 		m_position = Vec3();
 		m_velocity = Vec3();
 		m_orientation = EulerAngles();
-	}
+	}*/
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -358,6 +358,15 @@ void ChessPlayer::MouseControls()
 			m_hasSelected = false;
 			m_pieceReference->m_isSelected = false;
 			m_pieceReference = nullptr;
+
+			// Fire Remote Command
+			NetState netState = g_engine->m_networkSys->GetNetState();
+			int numClients = g_engine->m_networkSys->GetNumClients();
+			if( ( netState == NET_STATE_SERVER_LISTENING && numClients > 0 ) || netState == NET_STATE_CLIENT_CONNECTED )
+			{
+				args.SetValue( "cmd", "ChessMove" );
+				g_engine->m_networkSys->Command_RemoteCmd( args );
+			}
 		}
 	}
 
