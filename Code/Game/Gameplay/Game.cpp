@@ -371,9 +371,13 @@ void Game::RenderVictoryScreen() const
 	{
 		victoryString = "Player 1 Wins!";
 	}
-	else
+	else if( m_chessMatch->m_currentPlayerTurn == TEAM_PLAYER_2 )
 	{
 		victoryString = "Player 2 Wins!";
+	}
+	else
+	{
+		victoryString = "     Draw     ";
 	}
 	AddVertsForTextTriangles2D( winTextVerts, victoryString, Vec2( 600.f, 400.f ), 40.f, Rgba8( 255, 255, 255 ) );
 	g_engine->m_render->RenderSetup();
