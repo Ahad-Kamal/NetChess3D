@@ -281,6 +281,16 @@ std::string ChessMatch::GetBoardAsString()
 }
 
 //-----------------------------------------------------------------------------------------------
+void ChessMatch::ResetBoard()
+{
+	delete m_chessBoard;
+	m_chessBoard = new ChessBoard( this );
+
+	m_currentPlayerTurn = TEAM_PLAYER_1;
+	m_turnCount = 0;
+}
+
+//-----------------------------------------------------------------------------------------------
 void ChessMatch::ReceiveRemoteComand()
 {
 	NetworkSystem* networkSystem = g_engine->m_networkSys;
@@ -448,28 +458,50 @@ bool ChessMatch::Event_ChessMove( EventArgs& args )
 	int numClients = g_engine->m_networkSys->GetNumClients();
 	bool isRemote = args.GetValue( "remote", false );
 
-	if( numClients > 0 )
+	if( !isRemote )
 	{
-		if( !isRemote )
+		if( netState == NET_STATE_SERVER_LISTENING && numClients > 0 )
 		{
-			if( netState == NET_STATE_SERVER_LISTENING ) // Server is player 1
+			if( g_game->m_player->m_myTeam == TEAM_PLAYER_1 )
 			{
-				if( g_game->m_chessMatch->m_currentPlayerTurn != TEAM_PLAYER_1 )
+				if( chessMatch->m_currentPlayerTurn != TEAM_PLAYER_1 )
 				{
 					g_engine->m_devConsole->AddLine( DevConsole::ERRORS, "It is not your turn, it is currently " + chessMatch->m_player2Name + " (Blue)'s turn" );
 					return true;
 				}
 			}
-			else if( netState == NET_STATE_CLIENT_CONNECTED ) // Client is player 2
+			else
 			{
-				if( g_game->m_chessMatch->m_currentPlayerTurn != TEAM_PLAYER_2 )
+				if( chessMatch->m_currentPlayerTurn != TEAM_PLAYER_2 )
 				{
 					g_engine->m_devConsole->AddLine( DevConsole::ERRORS, "It is not your turn, it is currently " + chessMatch->m_player1Name + " (Red)'s turn" );
 					return true;
 				}
 			}
+
+		}
+		else if( netState == NET_STATE_CLIENT_CONNECTED )
+		{
+			if( g_game->m_player->m_myTeam == TEAM_PLAYER_2 )
+			{
+				if( chessMatch->m_currentPlayerTurn != TEAM_PLAYER_2 )
+				{
+					g_engine->m_devConsole->AddLine( DevConsole::ERRORS, "It is not your turn, it is currently " + chessMatch->m_player1Name + " (Red)'s turn" );
+					return true;
+				}
+			}
+			else
+			{
+				if( chessMatch->m_currentPlayerTurn != TEAM_PLAYER_1 )
+				{
+					g_engine->m_devConsole->AddLine( DevConsole::ERRORS, "It is not your turn, it is currently " + chessMatch->m_player2Name + " (Blue)'s turn" );
+					return true;
+				}
+			}
+
 		}
 	}
+
 
 	// "from" and "to" args check
 	std::string fromChessCoord = args.GetValue( "from", "" );
@@ -685,9 +717,38 @@ bool ChessMatch::Event_ChessOverride( EventArgs& args )
 }
 
 //-----------------------------------------------------------------------------------------------
-bool ChessMatch::Event_ChessBegin( [[maybe_unused]] EventArgs& args )
+bool ChessMatch::Event_ChessBegin( EventArgs& args )
 {
-	return false;
+	bool isRemote = args.GetValue( "remote", false );
+	std::string p1Name = args.GetValue( "firstPlayer", g_game->m_chessMatch->m_player1Name );
+
+	ChessMatch* chessMatch = g_game->m_chessMatch;
+	chessMatch->ResetBoard();
+	chessMatch->m_player1Name = p1Name;
+
+	if( !isRemote )
+	{
+		g_game->m_player->m_myTeam = TEAM_PLAYER_1;
+	}
+	else
+	{
+		g_game->m_player->m_myTeam = TEAM_PLAYER_2;
+	}
+
+	g_engine->m_devConsole->AddLine( Rgba8::GREEN, "Game Begun" );
+
+	if( !isRemote )
+	{
+		NetState netState = g_engine->m_networkSys->GetNetState();
+		int numClients = g_engine->m_networkSys->GetNumClients();
+		if( ( netState == NET_STATE_SERVER_LISTENING && numClients > 0 ) || netState == NET_STATE_CLIENT_CONNECTED )
+		{
+			args.SetValue( "cmd", "ChessBegin" );
+			g_engine->m_networkSys->Command_RemoteCmd( args );
+		}
+	}
+
+	return true;
 }
 
 //-----------------------------------------------------------------------------------------------

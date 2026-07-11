@@ -25,6 +25,8 @@ private:
 	std::string GetPiecesOnRow( int rowNumber );
 	std::string GetBoardAsString();
 
+	void ResetBoard();
+
 	void ReceiveRemoteComand();
 
 	static IntVec2 ConvertChessCoordToIntCoord( std::string const& chessCoord );
@@ -50,7 +52,8 @@ private:
 
 public:
 	ChessTeam m_currentPlayerTurn = TEAM_PLAYER_1;
-	unsigned char m_turnCount = 1;
+
+	unsigned char m_turnCount = 0;
 	bool m_showDebug = false;
 
 	std::string m_player1Name = "Player1";
