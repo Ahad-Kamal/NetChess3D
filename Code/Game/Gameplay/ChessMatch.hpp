@@ -22,6 +22,8 @@ public:
 private:
 	void PrintBoardState();
 	void GetPiecesOnRow( std::string& rowString, int rowNumber );
+	std::string GetPiecesOnRow( int rowNumber );
+	std::string GetBoardAsString();
 
 	void ReceiveRemoteComand();
 
@@ -50,6 +52,9 @@ public:
 	ChessTeam m_currentPlayerTurn = TEAM_PLAYER_1;
 	unsigned char m_turnCount = 1;
 	bool m_showDebug = false;
+
+	std::string m_player1Name = "Player1";
+	std::string m_player2Name = "Player2";
 
 private:
 	ChessBoard* m_chessBoard;

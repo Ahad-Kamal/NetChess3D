@@ -180,6 +180,107 @@ void ChessMatch::GetPiecesOnRow( std::string& rowString, int rowNumber )
 }
 
 //-----------------------------------------------------------------------------------------------
+std::string ChessMatch::GetPiecesOnRow( int rowNumber )
+{
+	std::string rowString;
+	for( int tileIndex = 0; tileIndex < 8; tileIndex++ )
+	{
+		ChessPiece* piece = m_chessBoard->GetPieceAtCoord( IntVec2( tileIndex, rowNumber ) );
+
+		if( piece == nullptr )
+		{
+			rowString.push_back( '.' );
+			continue;
+		}
+
+		ChessPieceType type = piece->m_definition->GetPieceType();
+		ChessTeam team = piece->m_team;
+		if( type == ChessPieceType::PAWN )
+		{
+			if( team == TEAM_PLAYER_1 )
+			{
+				rowString.push_back( 'P' );
+			}
+			else
+			{
+				rowString.push_back( 'p' );
+			}
+		}
+		else if( type == ChessPieceType::ROOK )
+		{
+			if( team == TEAM_PLAYER_1 )
+			{
+				rowString.push_back( 'R' );
+			}
+			else
+			{
+				rowString.push_back( 'r' );
+			}
+		}
+		else if( type == ChessPieceType::KNIGHT )
+		{
+			if( team == TEAM_PLAYER_1 )
+			{
+				rowString.push_back( 'N' );
+			}
+			else
+			{
+				rowString.push_back( 'n' );
+			}
+		}
+		else if( type == ChessPieceType::BISHOP )
+		{
+			if( team == TEAM_PLAYER_1 )
+			{
+				rowString.push_back( 'B' );
+			}
+			else
+			{
+				rowString.push_back( 'b' );
+			}
+		}
+		else if( type == ChessPieceType::QUEEN )
+		{
+			if( team == TEAM_PLAYER_1 )
+			{
+				rowString.push_back( 'Q' );
+			}
+			else
+			{
+				rowString.push_back( 'q' );
+			}
+		}
+		else if( type == ChessPieceType::KING )
+		{
+			if( team == TEAM_PLAYER_1 )
+			{
+				rowString.push_back( 'K' );
+			}
+			else
+			{
+				rowString.push_back( 'k' );
+			}
+		}
+	}
+
+	return rowString;
+}
+
+//-----------------------------------------------------------------------------------------------
+std::string ChessMatch::GetBoardAsString()
+{
+	std::string boardString;
+
+	for( int rowIndex = 0; rowIndex < 8; rowIndex++ )
+	{
+		std::string rowString = GetPiecesOnRow( rowIndex );
+		boardString.append( rowString );
+	}
+
+	return boardString;
+}
+
+//-----------------------------------------------------------------------------------------------
 void ChessMatch::ReceiveRemoteComand()
 {
 	NetworkSystem* networkSystem = g_engine->m_networkSys;
@@ -340,6 +441,8 @@ bool ChessMatch::IsChessOverrideValid( std::string const& boardString )
 //-----------------------------------------------------------------------------------------------
 bool ChessMatch::Event_ChessMove( EventArgs& args )
 {
+	ChessMatch* chessMatch = g_game->m_chessMatch;
+
 	// Remote checking
 	NetState netState = g_engine->m_networkSys->GetNetState();
 	int numClients = g_engine->m_networkSys->GetNumClients();
@@ -353,7 +456,7 @@ bool ChessMatch::Event_ChessMove( EventArgs& args )
 			{
 				if( g_game->m_chessMatch->m_currentPlayerTurn != TEAM_PLAYER_1 )
 				{
-					g_engine->m_devConsole->AddLine( DevConsole::ERRORS, "It is not your turn, it is currently player 2 (Blue)'s turn" );
+					g_engine->m_devConsole->AddLine( DevConsole::ERRORS, "It is not your turn, it is currently " + chessMatch->m_player2Name + " (Blue)'s turn" );
 					return true;
 				}
 			}
@@ -361,7 +464,7 @@ bool ChessMatch::Event_ChessMove( EventArgs& args )
 			{
 				if( g_game->m_chessMatch->m_currentPlayerTurn != TEAM_PLAYER_2 )
 				{
-					g_engine->m_devConsole->AddLine( DevConsole::ERRORS, "It is not your turn, it is currently player 1 (Red)'s turn" );
+					g_engine->m_devConsole->AddLine( DevConsole::ERRORS, "It is not your turn, it is currently " + chessMatch->m_player1Name + " (Red)'s turn" );
 					return true;
 				}
 			}
@@ -444,8 +547,6 @@ bool ChessMatch::Event_ChessMove( EventArgs& args )
 	IntVec2 fromCoord = ConvertChessCoordToIntCoord( fromChessCoord );
 	IntVec2 toCoord = ConvertChessCoordToIntCoord( toChessCoord );
 
-	ChessMatch* chessMatch = g_game->m_chessMatch;
-
 	ChessPiece* fromPiece = chessMatch->m_chessBoard->GetPieceAtCoord( fromCoord );
 	ChessPiece* toPiece = chessMatch->m_chessBoard->GetPieceAtCoord( toCoord );
 
@@ -462,11 +563,11 @@ bool ChessMatch::Event_ChessMove( EventArgs& args )
 		std::string errorString;
 		if( currentPlayer == 1 )
 		{
-			errorString = "The " + fromPiece->m_definition->GetPieceName() + " at " + fromChessCoord + " belongs to player 2 (Blue); it is currently player 1 (Red)'s turn";
+			errorString = "The " + fromPiece->m_definition->GetPieceName() + " at " + fromChessCoord + " belongs to " + chessMatch->m_player2Name + " (Blue); it is currently " + chessMatch->m_player1Name + " (Red)'s turn";
 		}
 		else
 		{
-			errorString = "The " + fromPiece->m_definition->GetPieceName() + " at " + fromChessCoord + " belongs to player 1 (Red); it is currently player 2 (Blue)'s turn";
+			errorString = "The " + fromPiece->m_definition->GetPieceName() + " at " + fromChessCoord + " belongs to " + chessMatch->m_player1Name + " (Red); it is currently " + chessMatch->m_player2Name + " (Blue)'s turn";
 		}
 		
 		g_engine->m_devConsole->AddLine( DevConsole::ERRORS, errorString );
@@ -590,9 +691,157 @@ bool ChessMatch::Event_ChessBegin( [[maybe_unused]] EventArgs& args )
 }
 
 //-----------------------------------------------------------------------------------------------
-bool ChessMatch::Event_ChessValidate( [[maybe_unused]] EventArgs& args )
+bool ChessMatch::Event_ChessValidate( EventArgs& args )
 {
-	return false;
+	bool isRemote = args.GetValue( "remote", false );
+	bool isVerbose = args.GetValue( "verbose", false );
+	std::string state = args.GetValue( "state", "" );
+	std::string p1Name = args.GetValue( "player1", "" );
+	std::string p2Name = args.GetValue( "player2", "" );
+	int turnCount = args.GetValue( "move", -1 );
+	std::string board = args.GetValue( "board", "" );
+
+	ChessMatch* chessMatch = g_game->m_chessMatch;
+	if( !isRemote )
+	{
+		if( state.empty() )
+		{
+			g_engine->m_devConsole->AddLine( DevConsole::ERRORS, "Invalid command, missing state parameter" );
+			g_engine->m_devConsole->AddLine( Rgba8::ORANGE, "Example: ChessValidate state=Player1Turn player1=Squirrel player2=Matt move=1 board=RNBKQBNRPPPPPPPP................................pppppppprnbkqbnr" );
+			g_engine->m_devConsole->AddLine( Rgba8::ORANGE, "Valid states: Player1Turn, Player2Turn, GameOver" );
+			return true;
+		}
+		if( state != "Player1Turn" && state != "Player2Turn" && state != "GameOver" )
+		{
+			g_engine->m_devConsole->AddLine( DevConsole::ERRORS, "Invalid command, invalid state parameter" );
+			g_engine->m_devConsole->AddLine( Rgba8::ORANGE, "Example: ChessValidate state=Player1Turn player1=Squirrel player2=Matt move=1 board=RNBKQBNRPPPPPPPP................................pppppppprnbkqbnr" );
+			g_engine->m_devConsole->AddLine( Rgba8::ORANGE, "Valid states: Player1Turn, Player2Turn, GameOver" );
+			return true;
+		}
+		if( p1Name.empty() )
+		{
+			args.SetValue( "player1", chessMatch->m_player1Name );
+		}
+		else
+		{
+			args.SetValue( "player1", p1Name );
+		}
+		if( p2Name.empty() )
+		{
+			args.SetValue( "player2", chessMatch->m_player2Name );
+		}
+		else
+		{
+			args.SetValue( "player2", p2Name );
+		}
+		if( turnCount < 0 )
+		{
+			std::string turnString = std::to_string( chessMatch->m_turnCount );
+			args.SetValue( "move", turnString );
+		}
+		else
+		{
+			std::string turnString = std::to_string( turnCount );
+			args.SetValue( "move", turnString );
+		}
+		if( board.empty() )
+		{
+			args.SetValue( "board", chessMatch->GetBoardAsString() );
+		}
+		else if( board.size() != 64 )
+		{
+			g_engine->m_devConsole->AddLine( DevConsole::ERRORS, "Invalid command, board size is not equal to 64. Leave the 'board' parameter empty if you want to validate the current board layout" );
+			g_engine->m_devConsole->AddLine( Rgba8::ORANGE, "Example: ChessValidate state=Player1Turn player1=Squirrel player2=Matt move=1 board=RNBKQBNRPPPPPPPP................................pppppppprnbkqbnr" );
+			return true;
+		}
+		else
+		{
+			args.SetValue( "board", board );
+		}
+
+		NetState netState = g_engine->m_networkSys->GetNetState();
+		int numClients = g_engine->m_networkSys->GetNumClients();
+		if( ( netState == NET_STATE_SERVER_LISTENING && numClients > 0 ) || netState == NET_STATE_CLIENT_CONNECTED )
+		{
+			args.SetValue( "cmd", "ChessValidate" );
+			g_engine->m_networkSys->Command_RemoteCmd( args );
+		}
+	}
+	else
+	{
+		g_engine->m_devConsole->AddLine( Rgba8::YELLOW, "ChessValidate command received from opponent" );
+		if( isVerbose )
+		{
+			g_engine->m_devConsole->AddLine( Rgba8::WHITE, "Opponent state: " + state );
+			g_engine->m_devConsole->AddLine( Rgba8::WHITE, "Opponent player 1 name: " + p1Name );
+			g_engine->m_devConsole->AddLine( Rgba8::WHITE, "Opponent player 2 name: " + p2Name );
+			std::string turnString = std::to_string( turnCount );
+			g_engine->m_devConsole->AddLine( Rgba8::WHITE, "Opponent turn number: " + turnString );
+			g_engine->m_devConsole->AddLine( Rgba8::WHITE, "Opponent board: " + board );
+		}
+
+		bool isValid = true;
+		// Check state
+		std::string myState;
+		if( g_game->m_currentState == GAME_STATE_VICTORY )
+		{
+			myState = "GameOver";
+		}
+		else if( chessMatch->m_currentPlayerTurn == TEAM_PLAYER_1 )
+		{
+			myState = "Player1Turn";
+		}
+		else if( chessMatch->m_currentPlayerTurn == TEAM_PLAYER_2 )
+		{
+			myState = "Player2Turn";
+		}
+		if( myState != state )
+		{
+			isValid = false;
+		}
+
+		// Check names
+		if( chessMatch->m_player1Name != p1Name )
+		{
+			isValid = false;
+		}
+		if( chessMatch->m_player2Name != p2Name )
+		{
+			isValid = false;
+		}
+
+		// Check turn count
+		if( chessMatch->m_turnCount != turnCount )
+		{
+			isValid = false;
+		}
+
+		// Check board
+		std::string myBoard = chessMatch->GetBoardAsString();
+		if( myBoard != board )
+		{
+			isValid = false;
+		}
+
+		if( !isValid )
+		{
+			EventArgs cmdArgs;
+			//cmdArgs.SetValue( "cmd", "ChessDisconnect" );
+			cmdArgs.SetValue( "reason", "VALIDATION_FAILED" );
+			//g_engine->m_networkSys->Command_RemoteCmd( cmdArgs );
+
+			g_engine->m_eventSys->FireEvent( "ChessDisconnect", cmdArgs );
+		}
+		else
+		{
+			EventArgs cmdArgs;
+			cmdArgs.SetValue( "cmd", "Echo" );
+			cmdArgs.SetValue( "text", "VALIDATION_SUCCESS" );
+			g_engine->m_networkSys->Command_RemoteCmd( cmdArgs );
+		}
+	}
+
+	return true;
 }
 
 //-----------------------------------------------------------------------------------------------
