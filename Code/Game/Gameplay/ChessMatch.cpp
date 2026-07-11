@@ -1040,9 +1040,36 @@ bool ChessMatch::Command_ChessDisconnect( EventArgs& args )
 }
 
 //-----------------------------------------------------------------------------------------------
-bool ChessMatch::Command_ChessServerInfo( [[maybe_unused]] EventArgs& args )
+bool ChessMatch::Command_ChessServerInfo( EventArgs& args )
 {
-	return false;
+	bool isRemote = args.GetValue( "remote", false );
+	std::string ip = args.GetValue( "ip", "" );
+	std::string port = args.GetValue( "port", "" );
+	std::string name = args.GetValue( "name", "" );
+
+	if( !isRemote )
+	{
+		if( ip.empty() )
+		{
+			ip = g_engine->m_networkSys->m_remoteAddress;
+		}
+		if( port.empty() )
+		{
+			port = g_engine->m_networkSys->m_port;
+		}
+		if( name.empty() )
+		{
+			name = "Ahad's server";
+		}
+	}
+		
+	DevConsole* devConsole = g_engine->m_devConsole;
+	devConsole->AddLine( Rgba8::YELLOW, "Chess Server Info:" );
+	devConsole->AddLine( Rgba8::WHITE, "IP Address: " + ip );
+	devConsole->AddLine( Rgba8::WHITE, "Port: " + port );
+	devConsole->AddLine( Rgba8::WHITE, "Server Name: " + name );
+
+	return true;
 }
 
 //-----------------------------------------------------------------------------------------------
