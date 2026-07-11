@@ -34,6 +34,9 @@ public:
 
 	std::string GetSelectedPieceName();
 
+public:
+	ChessTeam m_myTeam = TEAM_PLAYER_1;
+
 private:
 	ChessPiece* m_pieceReference;
 	ChessPiece m_selectedPiece;
