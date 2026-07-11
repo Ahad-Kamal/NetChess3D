@@ -288,6 +288,8 @@ void ChessMatch::ResetBoard()
 
 	m_currentPlayerTurn = TEAM_PLAYER_1;
 	m_turnCount = 0;
+	m_weOfferDraw = false;
+	m_theyOfferDraw = false;
 	g_game->m_nextState = GAME_STATE_PLAY;
 }
 
@@ -984,24 +986,132 @@ bool ChessMatch::Event_ChessResign( EventArgs& args )
 }
 
 //-----------------------------------------------------------------------------------------------
-bool ChessMatch::Event_ChessOfferDraw( [[maybe_unused]] EventArgs& args )
+bool ChessMatch::Event_ChessOfferDraw( EventArgs& args )
 {
 	bool isRemote = args.GetValue( "remote", false );
-	return false;
+
+	if( !isRemote ) // We offer a draw to the opponent
+	{
+		g_game->m_chessMatch->m_weOfferDraw = true;
+
+		NetState netState = g_engine->m_networkSys->GetNetState();
+		int numClients = g_engine->m_networkSys->GetNumClients();
+		if( ( netState == NET_STATE_SERVER_LISTENING && numClients > 0 ) || netState == NET_STATE_CLIENT_CONNECTED )
+		{
+			args.SetValue( "cmd", "ChessOfferDraw" );
+			g_engine->m_networkSys->Command_RemoteCmd( args );
+		}
+	}
+	else // Opponent offers a draw to us
+	{
+		g_game->m_chessMatch->m_theyOfferDraw = true;
+		g_engine->m_devConsole->SetMode( DevConsoleMode::OPEN_FULL );
+		g_engine->m_devConsole->AddLine( Rgba8::YELLOW, "Opponent has offered you a draw. Accept with ChessAcceptDraw or Reject with ChessRejectDraw" );
+	}
+
+	return true;
 }
 
 //-----------------------------------------------------------------------------------------------
-bool ChessMatch::Event_ChessAcceptDraw( [[maybe_unused]] EventArgs& args )
+bool ChessMatch::Event_ChessAcceptDraw( EventArgs& args )
 {
 	bool isRemote = args.GetValue( "remote", false );
-	return false;
+
+	ChessMatch* chessMatch = g_game->m_chessMatch;
+	if( !isRemote )
+	{
+		if( !chessMatch->m_theyOfferDraw ) // They never offered us a draw
+		{
+			g_engine->m_devConsole->AddLine( DevConsole::ERRORS, "Opponent has not offered you a draw" );
+		}
+		else // We accept their draw
+		{
+			chessMatch->m_currentPlayerTurn = TEAM_INAVLID;
+			g_game->m_nextState = GAME_STATE_VICTORY;
+
+			NetState netState = g_engine->m_networkSys->GetNetState();
+			int numClients = g_engine->m_networkSys->GetNumClients();
+			if( ( netState == NET_STATE_SERVER_LISTENING && numClients > 0 ) || netState == NET_STATE_CLIENT_CONNECTED )
+			{
+				args.SetValue( "cmd", "ChessAcceptDraw" );
+				g_engine->m_networkSys->Command_RemoteCmd( args );
+			}
+		}
+	}
+	else
+	{
+		if( !chessMatch->m_weOfferDraw ) // We never offered them a draw
+		{
+			NetState netState = g_engine->m_networkSys->GetNetState();
+			int numClients = g_engine->m_networkSys->GetNumClients();
+			if( ( netState == NET_STATE_SERVER_LISTENING && numClients > 0 ) || netState == NET_STATE_CLIENT_CONNECTED )
+			{
+				EventArgs cmdArgs;
+				cmdArgs.SetValue( "cmd", "Echo" );
+				cmdArgs.SetValue( "text", "We_have_not_offered_you_a_draw" );
+				g_engine->m_networkSys->Command_RemoteCmd( cmdArgs );
+			}
+		}
+		else // They accepted our draw
+		{
+			g_engine->m_devConsole->AddLine( Rgba8::YELLOW, "Draw Accepted" );
+			chessMatch->m_currentPlayerTurn = TEAM_INAVLID;
+			g_game->m_nextState = GAME_STATE_VICTORY;
+		}
+	}
+
+	return true;
 }
 
 //-----------------------------------------------------------------------------------------------
-bool ChessMatch::Event_ChessRejectDraw( [[maybe_unused]] EventArgs& args )
+bool ChessMatch::Event_ChessRejectDraw( EventArgs& args )
 {
 	bool isRemote = args.GetValue( "remote", false );
-	return false;
+
+	ChessMatch* chessMatch = g_game->m_chessMatch;
+	if( !isRemote )
+	{
+		if( !chessMatch->m_theyOfferDraw ) // They never offered us a draw
+		{
+			g_engine->m_devConsole->AddLine( DevConsole::ERRORS, "Opponent has not offered you a draw" );
+		}
+		else // We reject their draw
+		{
+			chessMatch->m_weOfferDraw = false;
+			chessMatch->m_theyOfferDraw = false;
+
+			NetState netState = g_engine->m_networkSys->GetNetState();
+			int numClients = g_engine->m_networkSys->GetNumClients();
+			if( ( netState == NET_STATE_SERVER_LISTENING && numClients > 0 ) || netState == NET_STATE_CLIENT_CONNECTED )
+			{
+				args.SetValue( "cmd", "ChessRejectDraw" );
+				g_engine->m_networkSys->Command_RemoteCmd( args );
+			}
+		}
+	}
+	else
+	{
+		if( !chessMatch->m_weOfferDraw ) // We never offered them a draw
+		{
+			NetState netState = g_engine->m_networkSys->GetNetState();
+			int numClients = g_engine->m_networkSys->GetNumClients();
+			if( ( netState == NET_STATE_SERVER_LISTENING && numClients > 0 ) || netState == NET_STATE_CLIENT_CONNECTED )
+			{
+				EventArgs cmdArgs;
+				cmdArgs.SetValue( "cmd", "Echo" );
+				cmdArgs.SetValue( "text", "We_have_not_offered_you_a_draw" );
+				g_engine->m_networkSys->Command_RemoteCmd( cmdArgs );
+			}
+		}
+		else // They rejected our draw
+		{
+			g_engine->m_devConsole->AddLine( Rgba8::YELLOW, "Draw Rejected" );
+			chessMatch->m_weOfferDraw = false;
+			chessMatch->m_theyOfferDraw = false;
+		}
+	}
+
+	return true;
 }
 
 //-----------------------------------------------------------------------------------------------

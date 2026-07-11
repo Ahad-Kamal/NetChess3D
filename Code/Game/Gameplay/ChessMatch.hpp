@@ -54,10 +54,12 @@ public:
 
 	unsigned char m_turnCount = 0;
 	bool m_showDebug = false;
+	bool m_weOfferDraw = false;
+	bool m_theyOfferDraw = false;
 
 	std::string m_player1Name = "Player1";
 	std::string m_player2Name = "Player2";
 
 private:
-	ChessBoard* m_chessBoard;
+	ChessBoard* m_chessBoard;	
 };
