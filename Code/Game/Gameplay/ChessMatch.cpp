@@ -519,7 +519,7 @@ bool ChessMatch::Event_ChessMove( EventArgs& args )
 	if( fromChessCoord.empty() || toChessCoord.empty() )
 	{
 		g_engine->m_devConsole->AddLine( DevConsole::ERRORS, "Illegal chess move; must have from= and to= arguments!" );
-		g_engine->m_devConsole->AddLine( Rgba8::ORANGE, " Example: ChessMove from=a2 to a4" );
+		g_engine->m_devConsole->AddLine( Rgba8::ORANGE, " Example: ChessMove from=a2 to=a4" );
 		return true;
 	}	
 
@@ -624,6 +624,25 @@ bool ChessMatch::Event_ChessMove( EventArgs& args )
 		std::string errorString = "Invalid move for piece type " + fromPiece->m_definition->GetPieceName() + "!";
 		g_engine->m_devConsole->AddLine( DevConsole::ERRORS, errorString );
 		return true;
+	}
+
+	// Check for if a promotion should occur
+	if( fromPiece->m_definition->GetPieceType() == ChessPieceType::PAWN )
+	{
+		if( fromPiece->m_team == TEAM_PLAYER_1 && toCoord.y == 7 && !isPromoting )
+		{
+			g_engine->m_devConsole->AddLine( DevConsole::ERRORS, "Illegal chess move; pawn must be promoted. NOTE: promotion must occur in dev console" );
+			g_engine->m_devConsole->AddLine( Rgba8::ORANGE, " Example: ChessMove from=a7 to=a8 promoteTo=Queen" );
+			g_engine->m_devConsole->SetMode( DevConsoleMode::OPEN_FULL );
+			return true;
+		}
+		if( fromPiece->m_team == TEAM_PLAYER_2 && toCoord.y == 0 && !isPromoting )
+		{
+			g_engine->m_devConsole->AddLine( DevConsole::ERRORS, "Illegal chess move; pawn must be promoted. NOTE: promotion must occur in dev console" );
+			g_engine->m_devConsole->AddLine( Rgba8::ORANGE, " Example: ChessMove from=a2 to=a1 promoteTo=Queen" );
+			g_engine->m_devConsole->SetMode( DevConsoleMode::OPEN_FULL );
+			return true;
+		}
 	}
 
 	// Valid move logic
@@ -1027,7 +1046,52 @@ bool ChessMatch::Command_ChessServerInfo( [[maybe_unused]] EventArgs& args )
 }
 
 //-----------------------------------------------------------------------------------------------
-bool ChessMatch::Command_ChessPlayerInfo( [[maybe_unused]] EventArgs& args )
+bool ChessMatch::Command_ChessPlayerInfo( EventArgs& args )
 {
-	return false;
+	bool isRemote = args.GetValue( "remote", false );
+	std::string name = args.GetValue( "name", "" );
+
+	if( name.empty() )
+	{
+		g_engine->m_devConsole->AddLine( DevConsole::ERRORS, "Invalid command, no name provided" );
+		g_engine->m_devConsole->AddLine( Rgba8::ORANGE, "Example: ChessPlayerInfo name=MyName" );
+		return true;
+	}
+
+	if( !isRemote )
+	{
+		if( g_game->m_player->m_myTeam == TEAM_PLAYER_1 )
+		{
+			g_game->m_chessMatch->m_player1Name = name;
+			g_engine->m_devConsole->AddLine( Rgba8::WHITE, "Player 1 name changed to " + name );
+		}
+		else
+		{
+			g_game->m_chessMatch->m_player2Name = name;
+			g_engine->m_devConsole->AddLine( Rgba8::WHITE, "Player 2 name changed to " + name );
+		}
+
+		NetState netState = g_engine->m_networkSys->GetNetState();
+		int numClients = g_engine->m_networkSys->GetNumClients();
+		if( ( netState == NET_STATE_SERVER_LISTENING && numClients > 0 ) || netState == NET_STATE_CLIENT_CONNECTED )
+		{
+			args.SetValue( "cmd", "ChessPlayerInfo" );
+			g_engine->m_networkSys->Command_RemoteCmd( args );
+		}
+	}
+	else
+	{
+		if( g_game->m_player->m_myTeam == TEAM_PLAYER_1 )
+		{
+			g_game->m_chessMatch->m_player2Name = name;
+			g_engine->m_devConsole->AddLine( Rgba8::WHITE, "Player 2 name changed to " + name );
+		}
+		else
+		{
+			g_game->m_chessMatch->m_player1Name = name;
+			g_engine->m_devConsole->AddLine( Rgba8::WHITE, "Player 1 name changed to " + name );
+		}
+	}
+
+	return true;
 }
