@@ -18,7 +18,6 @@ public:
 
 	ChessBoard* GetBoard();
 
-
 private:
 	void PrintBoardState();
 	void GetPiecesOnRow( std::string& rowString, int rowNumber );

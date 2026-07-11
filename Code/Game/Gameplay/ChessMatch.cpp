@@ -288,6 +288,7 @@ void ChessMatch::ResetBoard()
 
 	m_currentPlayerTurn = TEAM_PLAYER_1;
 	m_turnCount = 0;
+	g_game->m_nextState = GAME_STATE_PLAY;
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -925,26 +926,81 @@ bool ChessMatch::Event_ChessValidate( EventArgs& args )
 }
 
 //-----------------------------------------------------------------------------------------------
-bool ChessMatch::Event_ChessResign( [[maybe_unused]] EventArgs& args )
+bool ChessMatch::Event_ChessResign( EventArgs& args )
 {
-	return false;
+	bool isRemote = args.GetValue( "remote", false );
+	NetState netState = g_engine->m_networkSys->GetNetState();
+	int numClients = g_engine->m_networkSys->GetNumClients();
+
+	if( ( netState == NET_STATE_SERVER_LISTENING && numClients > 0 ) || netState == NET_STATE_CLIENT_CONNECTED )
+	{
+		if( !isRemote ) // We are forfeiting
+		{
+			if( g_game->m_player->m_myTeam == TEAM_PLAYER_1 ) // Player 1 resigns, so Player 2 wins
+			{
+				g_game->m_chessMatch->m_currentPlayerTurn = TEAM_PLAYER_2;
+				g_game->m_nextState = GAME_STATE_VICTORY;
+			}
+			else // Player 2 resigns, so Player 1 wins
+			{
+				g_game->m_chessMatch->m_currentPlayerTurn = TEAM_PLAYER_1;
+				g_game->m_nextState = GAME_STATE_VICTORY;
+			}
+
+			args.SetValue( "cmd", "ChessResign" );
+			g_engine->m_networkSys->Command_RemoteCmd( args );
+		}
+		else // Opponent is forfeiting
+		{
+			if( g_game->m_player->m_myTeam == TEAM_PLAYER_1 ) // Player 2 resigns, so Player 1 wins
+			{
+				g_game->m_chessMatch->m_currentPlayerTurn = TEAM_PLAYER_1;
+				g_game->m_nextState = GAME_STATE_VICTORY;
+			}
+			else // Player 1 resigns, so Player 2 wins
+			{
+				g_game->m_chessMatch->m_currentPlayerTurn = TEAM_PLAYER_2;
+				g_game->m_nextState = GAME_STATE_VICTORY;
+			}
+			g_engine->m_devConsole->AddLine( Rgba8::YELLOW, "Opponent has forfeited" );
+		}
+	}
+	else
+	{
+		if( g_game->m_chessMatch->m_currentPlayerTurn == TEAM_PLAYER_1 ) // Player 1 resigns, so Player 2 wins
+		{
+			g_game->m_chessMatch->m_currentPlayerTurn = TEAM_PLAYER_2;
+			g_game->m_nextState = GAME_STATE_VICTORY;
+		}
+		else // Player 2 resigns, so Player 1 wins
+		{
+			g_game->m_chessMatch->m_currentPlayerTurn = TEAM_PLAYER_1;
+			g_game->m_nextState = GAME_STATE_VICTORY;
+		}
+	}
+
+
+	return true;
 }
 
 //-----------------------------------------------------------------------------------------------
 bool ChessMatch::Event_ChessOfferDraw( [[maybe_unused]] EventArgs& args )
 {
+	bool isRemote = args.GetValue( "remote", false );
 	return false;
 }
 
 //-----------------------------------------------------------------------------------------------
 bool ChessMatch::Event_ChessAcceptDraw( [[maybe_unused]] EventArgs& args )
 {
+	bool isRemote = args.GetValue( "remote", false );
 	return false;
 }
 
 //-----------------------------------------------------------------------------------------------
 bool ChessMatch::Event_ChessRejectDraw( [[maybe_unused]] EventArgs& args )
 {
+	bool isRemote = args.GetValue( "remote", false );
 	return false;
 }
 
