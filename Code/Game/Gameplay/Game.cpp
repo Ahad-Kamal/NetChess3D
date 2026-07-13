@@ -88,7 +88,7 @@ void Game::Startup()
 	m_worldCamera->SetPosition( m_player->m_position );
 	m_worldCamera->SetOrientation( m_player->m_orientation );
 
-	AddDebugObjects();
+	//AddDebugObjects();
 	ObjTesting();
 
 	ChessPieceDefinition::InitializePieceDefs();
@@ -870,11 +870,12 @@ void Game::ObjTesting()
 	VertexList verts;
 	IndexList indices;
 	LoadObjFromFile( verts, "Data/Models/luigi.obj" );
-	//indices.clear();
+	//LoadObjFromFile( verts, indices, "Data/Models/luigi.obj" );
 	Indexify( verts, indices );
+	//GenerateNormalsPerSurface( verts );
 	GenerateNormalsPerVertex( verts, indices );
-	GenerateTangentsFromUVs( verts, indices );
-	//GenerateTangentsArbitrary( verts );
+	//GenerateTangentsFromUVs( verts, indices );
+	GenerateTangentsArbitrary( verts );
 
 	m_testObj = new Prop( Vec3( 50.f, 10.f, 17.5f ), EulerAngles( 180.f, 0.f, 90.f ) );
 	m_testObj->m_vertexes = verts;
