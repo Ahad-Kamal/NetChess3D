@@ -1213,19 +1213,33 @@ bool ChessMatch::Command_ChessServerInfo( EventArgs& args )
 	std::string port = args.GetValue( "port", "" );
 	std::string name = args.GetValue( "name", "" );
 
+	NetState netState = g_engine->m_networkSys->GetNetState();
+	int numClients = g_engine->m_networkSys->GetNumClients();
 	if( !isRemote )
 	{
 		if( ip.empty() )
 		{
 			ip = g_engine->m_networkSys->m_remoteAddress;
 		}
+		else if( !( ( netState == NET_STATE_SERVER_LISTENING && numClients > 0 ) || netState == NET_STATE_CLIENT_CONNECTED ) )
+		{
+			g_engine->m_networkSys->m_remoteAddress = ip;
+		}
 		if( port.empty() )
 		{
 			port = g_engine->m_networkSys->m_port;
 		}
+		else if( !( ( netState == NET_STATE_SERVER_LISTENING && numClients > 0 ) || netState == NET_STATE_CLIENT_CONNECTED ) )
+		{
+			g_engine->m_networkSys->m_port = port;
+		}
 		if( name.empty() )
 		{
-			name = "Ahad's server";
+			name = g_game->m_chessMatch->m_serverName;
+		}
+		else if( !( ( netState == NET_STATE_SERVER_LISTENING && numClients > 0 ) || netState == NET_STATE_CLIENT_CONNECTED ) )
+		{
+			g_game->m_chessMatch->m_serverName = name;
 		}
 	}
 		

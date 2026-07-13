@@ -59,6 +59,7 @@ public:
 
 	std::string m_player1Name = "Player1";
 	std::string m_player2Name = "Player2";
+	std::string m_serverName = "Ahad's Server";
 
 private:
 	ChessBoard* m_chessBoard;	
