@@ -84,9 +84,13 @@ void ChessBoard::Update()
 //-----------------------------------------------------------------------------------------------
 void ChessBoard::Render() const
 {
-	Texture* diffuseTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/FunkyBricks_d.png" );
-	Texture* normalTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/FunkyBricks_n.png" );
-	Texture* specGlossEmitTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/FunkyBricks_sge.png" );
+	Texture* diffuseTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/scratched-metal_albedo.png" );
+	Texture* normalTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/scratched-metal_normal-dx.png" );
+	//Texture* specGlossEmitTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/FunkyBricks_sge.png" );
+	Texture* specGlossEmitTexture = nullptr;
+	Texture* metallicTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/scratched-metal_metallic.png" );
+	Texture* roughnessTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/scratched-metal_roughness.png" );
+	Texture* aoTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/scratched-metal_ao.png" );
 
 	g_engine->m_render->RenderSetup( diffuseTexture );
 	Vec3 normalizedLighting = g_game->m_sunDirection.GetNormalized();
@@ -94,6 +98,10 @@ void ChessBoard::Render() const
 
 	g_engine->m_render->BindTexture( normalTexture, 1 );
 	g_engine->m_render->BindTexture( specGlossEmitTexture, 2 );
+	g_engine->m_render->BindTexture( metallicTexture, 3 );
+	g_engine->m_render->BindTexture( roughnessTexture, 4 );
+	g_engine->m_render->BindTexture( aoTexture, 5 );
+
 	g_engine->m_render->DrawVertexArray( m_vertexes, m_indexes );
 
 	if( m_hitTile != IntVec2( -1, -1 ) )
@@ -105,7 +113,7 @@ void ChessBoard::Render() const
 		g_engine->m_render->RenderSetup( nullptr, BlendMode::ALPHA);
 		g_engine->m_render->DrawVertexArray( tempVerts );
 
-		Shader* blinnPhongShader = g_engine->m_render->CreateOrGetShader( "Data/Shaders/BlinnPhong", VertexType::VERTEX_PCUTBN );
+		Shader* blinnPhongShader = g_engine->m_render->CreateOrGetShader( "Data/Shaders/PBR", VertexType::VERTEX_PCUTBN );
 		g_engine->m_render->BindShader( blinnPhongShader );
 	}
 

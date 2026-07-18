@@ -100,5 +100,8 @@
     <FxCompile Include="..\..\Run\Data\Shaders\BlinnPhong.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
+    <FxCompile Include="..\..\Run\Data\Shaders\PBR.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
   </ItemGroup>
 </Project>

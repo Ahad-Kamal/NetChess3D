@@ -126,9 +126,13 @@ void ChessPiece::Update()
 void ChessPiece::Render() const
 {
 	//Texture* texture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/Test_StbiFlippedAndOpenGL.png" );
-	Texture* diffuseTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/Bricks_d.png" );
-	Texture* normalTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/Bricks_n.png" );
-	Texture* specGlossEmitTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/Bricks_sge.png" );
+	Texture* diffuseTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/bamboo-wood-semigloss-albedo.png" );
+	Texture* normalTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/bamboo-wood-semigloss-normal.png" );
+	//Texture* specGlossEmitTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/Bricks_sge.png" );
+	Texture* specGlossEmitTexture = nullptr;
+	Texture* metallicTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/bamboo-wood-semigloss-metal.png" );
+	Texture* roughnessTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/bamboo-wood-semigloss-roughness.png" );
+	Texture* aoTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/bamboo-wood-semigloss-ao.png" );
 
 	g_engine->m_render->RenderSetup( diffuseTexture, BlendMode::ALPHA, GetModelToWorldTransform(), m_color );
 	Vec3 normalizedLighting = g_game->m_sunDirection.GetNormalized();
@@ -136,6 +140,10 @@ void ChessPiece::Render() const
 
 	g_engine->m_render->BindTexture( normalTexture, 1 );
 	g_engine->m_render->BindTexture( specGlossEmitTexture, 2 );
+	g_engine->m_render->BindTexture( metallicTexture, 3 );
+	g_engine->m_render->BindTexture( roughnessTexture, 4 );
+	g_engine->m_render->BindTexture( aoTexture, 5 );
+
 	if( m_team == TEAM_PLAYER_1 )
 	{
 		g_engine->m_render->DrawVertexArray( m_vertexes, m_indexes, m_definition->GetVertexBufferP1(), m_definition->GetIndexBufferP1() );

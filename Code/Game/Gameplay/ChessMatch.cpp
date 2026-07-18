@@ -43,6 +43,17 @@ ChessMatch::ChessMatch()
 	g_engine->m_devConsole->AddValidCommand( "ChessDisconnect" );
 	g_engine->m_devConsole->AddValidCommand( "ChessServerInfo" );
 	g_engine->m_devConsole->AddValidCommand( "ChessPlayerInfo" );
+
+	g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/scratched-metal_albedo.png" );
+	g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/scratched-metal_normal-dx.png" );
+	g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/scratched-metal_metallic.png" );
+	g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/scratched-metal_roughness.png" );
+	g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/scratched-metal_ao.png" );
+	g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/bamboo-wood-semigloss-albedo.png" );
+	g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/bamboo-wood-semigloss-normal.png" );
+	g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/bamboo-wood-semigloss-metal.png" );
+	g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/bamboo-wood-semigloss-roughness.png" );
+	g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/bamboo-wood-semigloss-ao.png" );
 }
 
 //-----------------------------------------------------------------------------------------------
