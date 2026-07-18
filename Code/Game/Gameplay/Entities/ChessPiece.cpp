@@ -126,13 +126,13 @@ void ChessPiece::Update()
 void ChessPiece::Render() const
 {
 	//Texture* texture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/Test_StbiFlippedAndOpenGL.png" );
-	Texture* diffuseTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/bamboo-wood-semigloss-albedo.png" );
-	Texture* normalTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/bamboo-wood-semigloss-normal.png" );
+	Texture* diffuseTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/scratched-metal_albedo.png" );
+	Texture* normalTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/scratched-metal_normal-dx.png" );
 	//Texture* specGlossEmitTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/Bricks_sge.png" );
 	Texture* specGlossEmitTexture = nullptr;
-	Texture* metallicTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/bamboo-wood-semigloss-metal.png" );
-	Texture* roughnessTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/bamboo-wood-semigloss-roughness.png" );
-	Texture* aoTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/bamboo-wood-semigloss-ao.png" );
+	Texture* metallicTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/scratched-metal_metallic.png" );
+	Texture* roughnessTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/scratched-metal_roughness.png" );
+	Texture* aoTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/scratched-metal_ao.png" );
 
 	g_engine->m_render->RenderSetup( diffuseTexture, BlendMode::ALPHA, GetModelToWorldTransform(), m_color );
 	Vec3 normalizedLighting = g_game->m_sunDirection.GetNormalized();
