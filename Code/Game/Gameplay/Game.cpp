@@ -149,7 +149,7 @@ void Game::Render() const
 	//RenderNonChessEntities();
 
 	g_engine->m_render->BeginCamera( *m_worldCamera );
-	Shader* blinnPhongShader = renderer->CreateOrGetShader( "Data/Shaders/BlinnPhong", VertexType::VERTEX_PCUTBN );
+	Shader* blinnPhongShader = renderer->CreateOrGetShader( "Data/Shaders/PBR", VertexType::VERTEX_PCUTBN );
 	renderer->BindShader( blinnPhongShader );
 	m_testObj->Render();
 	m_chessMatch->Render();
