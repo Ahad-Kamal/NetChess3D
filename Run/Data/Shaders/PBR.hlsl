@@ -118,20 +118,23 @@ float SmoothStep3( float t )
 // Trowbridge-Reitz GGX
 float NormalDistFunction( float3 surfaceNormal, float3 halfNormal, float roughness )
 {
-	float numerator = roughness * roughness;
-	float denominator = PI * pow( pow( dot( surfaceNormal, halfNormal ), 2 ) * ( numerator - 1 ) + 1 , 2 );	
+	float a = roughness * roughness;
+	float a2 = a * a;
 	
-	return numerator / denominator;
+	float numerator = a2;
+	float denominator = PI * pow( pow( saturate( dot( surfaceNormal, halfNormal ) ), 2 ) * ( a2 - 1 ) + 1 , 2 );	
+	
+	return numerator / max( denominator, 0.000001f );
 }
 
 //-----------------------------------------------------------------------------------------------
 // SchlickGGX
 float SchlickGGX( float3 surfaceNormal, float3 viewVector, float k )
 {
-	float numerator = dot( surfaceNormal, viewVector );
+	float numerator = saturate( dot( surfaceNormal, viewVector ) );
 	float denominator = numerator * ( 1 - k ) + k;
 	
-	return numerator / denominator;
+	return numerator / max( denominator, 0.000001f );
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -148,20 +151,32 @@ float GeometryFunction( float3 surfaceNormal, float3 viewVector, float3 lightDir
 
 //-----------------------------------------------------------------------------------------------
 // Fresnel-Schlick
-float FresnelEquation( float3 halfNormal, float3 viewVector, float baseReflect )
+float3 FresnelEquation( float3 halfNormal, float3 viewVector, float3 baseReflect )
 {
-	float F = baseReflect + ( 1 - baseReflect ) * pow( ( 1 - dot( halfNormal, viewVector ) ), 5 );
+	float3 F = baseReflect + ( 1 - baseReflect ) * pow( ( 1 - saturate( dot( halfNormal, viewVector ) ) ), 5 );
 	return F;
 }
 
 //-----------------------------------------------------------------------------------------------
 // Cook-Torrence
-float BidirReflectDistFunction( float3 surfaceNormal, float3 halfNormal, float3 viewVector, float3 lightDirection, float roughness, float baseReflect )
+float3 BidirReflectDistFunction( float3 surfaceNormal, float3 halfNormal, float3 viewVector, float3 lightDirection, float roughness, float3 baseReflect )
 {
-	float numerator = NormalDistFunction( surfaceNormal, halfNormal, roughness ) * GeometryFunction( surfaceNormal, viewVector, lightDirection, roughness ) * FresnelEquation( halfNormal, viewVector, baseReflect );
-	float denominator = 4 * dot( viewVector, surfaceNormal ) * dot( lightDirection, surfaceNormal );
+	float3 numerator = NormalDistFunction( surfaceNormal, halfNormal, roughness ) * GeometryFunction( surfaceNormal, viewVector, lightDirection, roughness ) * FresnelEquation( halfNormal, viewVector, baseReflect );
+    float NdotV = max( dot( surfaceNormal, viewVector ), 0.0f );
+    float NdotL = max( dot( surfaceNormal, lightDirection ), 0.0f );
+
+    float denominator = 4.0f * NdotV * NdotL;
 	
-	return numerator / denominator;
+	return numerator / max( denominator, 0.000001f );
+}
+
+//-----------------------------------------------------------------------------------------------
+float3 BidirReflectDistFunction( float D, float G, float3 F, float3 surfaceNormal, float3 viewVector, float3 lightDirection )
+{
+    float3 numerator = D * G * F;
+    float denominator = 4 * dot( viewVector, surfaceNormal ) * dot( lightDirection, surfaceNormal );
+	
+    return numerator / max( denominator, 0.000001f );
 }
 
 //------------------------------------------------------------------------------------------------
@@ -192,16 +207,20 @@ PixelInput VertexMain( VertexInput input )
 float4 PixelMain( PixelInput input ) : SV_Target0
 {
 	// Get samples
-	float4 diffuseTexel = albedoTexture.Sample( albedoSampler, input.uv );
+	float4 albedoTexel = albedoTexture.Sample( albedoSampler, input.uv );
     float4 normalTexel = normalTexture.Sample( normalSampler, input.uv );
 	float4 metallicTexel = metallicTexture.Sample( metallicSampler, input.uv );
 	float4 roughnessTexel = roughnessTexture.Sample( roughnessSampler, input.uv );
 	float4 aoTexel = aoTexture.Sample( aoSampler, input.uv );
 	
+	float metallic = metallicTexel.r;
+	float roughness = roughnessTexel.r;
+	float ao = aoTexel.r;
+	
 	// Diffuse color
     float4 surfaceColor = input.color;
     float4 modelColor = c_modelColor;
-    float4 diffuseColor = diffuseTexel * surfaceColor * modelColor;
+    float4 diffuseColor = albedoTexel * surfaceColor * modelColor;
 
 	// TBN to World
     float3 worldPosition = input.worldPosition;
@@ -212,16 +231,42 @@ float4 PixelMain( PixelInput input ) : SV_Target0
 
 	// Micro normals
     float3 tbnMicroNormal = normalize( DecodeRGBtoXYZ( normalTexel.rgb ) );
-    float3 worldMicroNormal = mul( tbnMicroNormal, tbnToWorld ); // surface normal
+    float3 worldMicroNormal = normalize( mul( tbnMicroNormal, tbnToWorld ) ); // surface normal
 	float3 pixelToCameraNormal = normalize( c_cameraPosition - worldPosition ); // view vector
 	float3 pixelToLightNormal = normalize( -c_sunDirection ); // light direction
 	float3 halfNormal = normalize( pixelToLightNormal + pixelToCameraNormal );
+	
+	// BRDF
+	float3 baseReflectivity = float3( 0.04f, 0.04f, 0.04f );
+	baseReflectivity = lerp( baseReflectivity, albedoTexel.rgb, metallic );
+	
+	float D = NormalDistFunction( worldMicroNormal, halfNormal, roughness );
+	float G = GeometryFunction( worldMicroNormal, pixelToCameraNormal, pixelToLightNormal, roughness );
+	float3 F = FresnelEquation( halfNormal, pixelToCameraNormal, baseReflectivity );
+	float3 specular = BidirReflectDistFunction( D, G, F, worldMicroNormal, pixelToCameraNormal, pixelToLightNormal );
+	
+	// Energy Conservation
+	float3 ks = F;
+	float3 kd = 1.0f - ks;
+	kd *= 1.0f - metallic;	
+	float3 diffuse = kd * ( diffuseColor.rgb / PI );
+	
+	// Light Radiance
+	float3 radiance = ( diffuse + specular ) * c_sunColor.rgb * max( dot( worldMicroNormal, pixelToLightNormal ), 0 );
    
-	float4 finalColor = diffuseColor;
+	// Ambiance
+	float3 ambiance = float3( 0.03f, 0.03f, 0.03f ) * diffuseColor.rgb * ao;
+	
+	// Final Color
+	float4 finalColor = float4( ambiance + radiance, diffuseColor.a );
+	
+	// HDR Tone Mapping and Gamma Correction
+	finalColor.rgb = finalColor.rgb / ( finalColor.rgb + float3( 1.f, 1.f, 1.f ) );
+	finalColor.rgb = pow( finalColor.rgb, float3( 1.f / 2.2f, 1.f / 2.2f, 1.f / 2.2f ) );
 	
     if( c_debugID == 1 )
     {
-        finalColor = diffuseTexel;
+        finalColor = albedoTexel;
     }
     else if( c_debugID == 2 )
     {
@@ -239,6 +284,34 @@ float4 PixelMain( PixelInput input ) : SV_Target0
     {
         finalColor = aoTexel;
     }
-	
+    else if( c_debugID == 6 )
+    {
+        finalColor.rgb = float3( input.uv.x, input.uv.y, 0 );
+    }
+    else if( c_debugID == 7 )
+    {
+        finalColor.rgb = EncodeXYZtoRGB( input.worldTangent.xyz );
+    }
+    else if( c_debugID == 8 )
+    {
+        finalColor.rgb = EncodeXYZtoRGB( input.worldBitangent.xyz );
+    }
+    else if( c_debugID == 9 )
+    {
+        finalColor.rgb = EncodeXYZtoRGB( input.worldNormal.xyz );
+    }
+    else if( c_debugID == 10 )
+    {
+        finalColor.rgb = EncodeXYZtoRGB( tbnMicroNormal.xyz );
+    }
+    else if( c_debugID == 11 )
+    {
+        finalColor.rgb = diffuse;
+    }
+    else if( c_debugID == 12 )
+    {
+        finalColor.rgb = specular;
+    }
+
     return finalColor;
 }

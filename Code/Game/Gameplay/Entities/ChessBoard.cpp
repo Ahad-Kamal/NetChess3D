@@ -84,13 +84,13 @@ void ChessBoard::Update()
 //-----------------------------------------------------------------------------------------------
 void ChessBoard::Render() const
 {
-	Texture* diffuseTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/scratched-metal_albedo.png" );
-	Texture* normalTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/scratched-metal_normal-dx.png" );
+	Texture* diffuseTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/bamboo-wood-semigloss-albedo.png" );
+	Texture* normalTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/bamboo-wood-semigloss-normal.png" );
 	//Texture* specGlossEmitTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/FunkyBricks_sge.png" );
 	Texture* specGlossEmitTexture = nullptr;
-	Texture* metallicTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/scratched-metal_metallic.png" );
-	Texture* roughnessTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/scratched-metal_roughness.png" );
-	Texture* aoTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/scratched-metal_ao.png" );
+	Texture* metallicTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/bamboo-wood-semigloss-metal.png" );
+	Texture* roughnessTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/bamboo-wood-semigloss-roughness.png" );
+	Texture* aoTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/bamboo-wood-semigloss-ao.png" );
 
 	g_engine->m_render->RenderSetup( diffuseTexture );
 	Vec3 normalizedLighting = g_game->m_sunDirection.GetNormalized();
@@ -113,8 +113,8 @@ void ChessBoard::Render() const
 		g_engine->m_render->RenderSetup( nullptr, BlendMode::ALPHA);
 		g_engine->m_render->DrawVertexArray( tempVerts );
 
-		Shader* blinnPhongShader = g_engine->m_render->CreateOrGetShader( "Data/Shaders/PBR", VertexType::VERTEX_PCUTBN );
-		g_engine->m_render->BindShader( blinnPhongShader );
+		Shader* shader = g_engine->m_render->CreateOrGetShader( "Data/Shaders/PBR", VertexType::VERTEX_PCUTBN );
+		g_engine->m_render->BindShader( shader );
 	}
 
 	for( unsigned int pieceIndex = 0; pieceIndex < m_p1ChessPieces.size(); pieceIndex++ )
