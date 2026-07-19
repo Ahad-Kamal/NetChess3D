@@ -125,19 +125,31 @@ void ChessPiece::Update()
 //-----------------------------------------------------------------------------------------------
 void ChessPiece::Render() const
 {
-	// PBR
-	//Texture* diffuseTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/scratched-metal_albedo.png" );
-	//Texture* normalTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/scratched-metal_normal-dx.png" );
-	//Texture* specGlossEmitTexture = nullptr;
-	////Texture* metallicTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/scratched-metal_metallic.png" );
-	//Texture* metallicTexture = nullptr;
-	//Texture* roughnessTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/scratched-metal_roughness.png" );
-	//Texture* aoTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/scratched-metal_ao.png" );
+	Texture* diffuseTexture = nullptr;
+	Texture* normalTexture = nullptr;
+	Texture* specGlossEmitTexture = nullptr;
+	Texture* metallicTexture = nullptr;
+	Texture* roughnessTexture = nullptr;
+	Texture* aoTexture = nullptr;
 
+	// PBR
+	if( g_game->m_shaderMode == SHADER_MODE_PBR )
+	{
+		diffuseTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/scratched-metal_albedo.png" );
+		normalTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/scratched-metal_normal-dx.png" );
+		metallicTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/scratched-metal_metallic.png" );
+		//metallicTexture = nullptr;
+		roughnessTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/scratched-metal_roughness.png" );
+		aoTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/scratched-metal_ao.png" );
+	}
 	// BlinnPhong
-	Texture* diffuseTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/FunkyBricks_d.png" );
-	Texture* normalTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/FunkyBricks_n.png" );
-	Texture* specGlossEmitTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/FunkyBricks_sge.png" );
+	else
+	{
+		diffuseTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/FunkyBricks_d.png" );
+		normalTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/FunkyBricks_n.png" );
+		specGlossEmitTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/FunkyBricks_sge.png" );
+	}
+
 
 	g_engine->m_render->RenderSetup( diffuseTexture, BlendMode::ALPHA, GetModelToWorldTransform(), m_color );
 	Vec3 normalizedLighting = g_game->m_sunDirection.GetNormalized();
@@ -145,9 +157,9 @@ void ChessPiece::Render() const
 
 	g_engine->m_render->BindTexture( normalTexture, 1 );
 	g_engine->m_render->BindTexture( specGlossEmitTexture, 2 );
-	//g_engine->m_render->BindTexture( metallicTexture, 3 );
-	//g_engine->m_render->BindTexture( roughnessTexture, 4 );
-	//g_engine->m_render->BindTexture( aoTexture, 5 );
+	g_engine->m_render->BindTexture( metallicTexture, 3 );
+	g_engine->m_render->BindTexture( roughnessTexture, 4 );
+	g_engine->m_render->BindTexture( aoTexture, 5 );
 
 	if( m_team == TEAM_PLAYER_1 )
 	{
