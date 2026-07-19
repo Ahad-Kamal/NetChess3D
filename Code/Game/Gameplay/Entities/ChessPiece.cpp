@@ -130,7 +130,8 @@ void ChessPiece::Render() const
 	Texture* normalTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/scratched-metal_normal-dx.png" );
 	//Texture* specGlossEmitTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/Bricks_sge.png" );
 	Texture* specGlossEmitTexture = nullptr;
-	Texture* metallicTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/scratched-metal_metallic.png" );
+	//Texture* metallicTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/scratched-metal_metallic.png" );
+	Texture* metallicTexture = nullptr;
 	Texture* roughnessTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/scratched-metal_roughness.png" );
 	Texture* aoTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/scratched-metal_ao.png" );
 

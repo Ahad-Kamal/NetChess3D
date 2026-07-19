@@ -155,6 +155,10 @@ void Game::Render() const
 	m_chessMatch->Render();
 	m_player->Render();
 	g_engine->m_render->EndCamera( *m_worldCamera );
+
+	g_engine->m_render->BeginCamera( *m_screenCamera );
+	g_engine->m_render->RenderEmissive();
+	g_engine->m_render->BeginCamera( *m_screenCamera );
 }
 
 //-----------------------------------------------------------------------------------------------
