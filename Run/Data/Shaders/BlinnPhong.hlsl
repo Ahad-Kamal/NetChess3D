@@ -22,6 +22,13 @@ struct PixelInput
 };
 
 //-----------------------------------------------------------------------------------------------
+struct PixelOutput
+{
+    float4 sceneColor : SV_Target0;
+    float4 emissiveColor : SV_Target1;
+};
+
+//-----------------------------------------------------------------------------------------------
 struct Light
 {
     float4 c_color;
@@ -133,7 +140,7 @@ PixelInput VertexMain( VertexInput input )
 }
 
 //------------------------------------------------------------------------------------------------
-float4 PixelMain( PixelInput input ) : SV_Target0
+PixelOutput PixelMain( PixelInput input )
 {
 	// Get samples
 	float4 diffuseTexel = diffuseTexture.Sample( diffuseSampler, input.uv );
@@ -232,6 +239,7 @@ float4 PixelMain( PixelInput input ) : SV_Target0
 	float3 finalColorRGB = ( diffuseColor.rgb * saturate( totalDiffuseLighting ) ) + ( lightColor.rgb * saturate( totalSpecularLighting ) ) + emissiveLighting;
     float4 finalColor = float4( finalColorRGB, diffuseColor.a );
 	clip( finalColor.a - 0.01f );	
+	float3 finalEmissive = emissiveLighting;
 	
 	// Debug modes
 	if( c_debugID == 1 )
@@ -289,5 +297,15 @@ float4 PixelMain( PixelInput input ) : SV_Target0
 		finalColor.rgb = totalDiffuseLighting + totalSpecularLighting;
 	}
 	
-    return finalColor;
+	if( c_debugID != 0 )
+	{
+		finalEmissive = 0;
+	}
+	
+	PixelOutput output;
+	
+	output.sceneColor = finalColor;
+	output.emissiveColor = float4( finalEmissive, finalColor.a );
+	
+    return output;
 }

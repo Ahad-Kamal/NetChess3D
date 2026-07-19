@@ -84,13 +84,18 @@ void ChessBoard::Update()
 //-----------------------------------------------------------------------------------------------
 void ChessBoard::Render() const
 {
-	Texture* diffuseTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/bamboo-wood-semigloss-albedo.png" );
-	Texture* normalTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/bamboo-wood-semigloss-normal.png" );
-	//Texture* specGlossEmitTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/FunkyBricks_sge.png" );
-	Texture* specGlossEmitTexture = nullptr;
-	Texture* metallicTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/bamboo-wood-semigloss-metal.png" );
-	Texture* roughnessTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/bamboo-wood-semigloss-roughness.png" );
-	Texture* aoTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/bamboo-wood-semigloss-ao.png" );
+	// PBR
+	//Texture* diffuseTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/bamboo-wood-semigloss-albedo.png" );
+	//Texture* normalTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/bamboo-wood-semigloss-normal.png" );
+	//Texture* specGlossEmitTexture = nullptr;
+	//Texture* metallicTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/bamboo-wood-semigloss-metal.png" );
+	//Texture* roughnessTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/bamboo-wood-semigloss-roughness.png" );
+	//Texture* aoTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/bamboo-wood-semigloss-ao.png" );
+
+	// BlinnPhong
+	Texture* diffuseTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/FunkyBricks_d.png" );
+	Texture* normalTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/FunkyBricks_n.png" );
+	Texture* specGlossEmitTexture = g_engine->m_render->CreateOrGetTextureFromFile( "Data/Images/FunkyBricks_sge.png" );
 
 	g_engine->m_render->RenderSetup( diffuseTexture );
 	Vec3 normalizedLighting = g_game->m_sunDirection.GetNormalized();
@@ -98,9 +103,9 @@ void ChessBoard::Render() const
 
 	g_engine->m_render->BindTexture( normalTexture, 1 );
 	g_engine->m_render->BindTexture( specGlossEmitTexture, 2 );
-	g_engine->m_render->BindTexture( metallicTexture, 3 );
-	g_engine->m_render->BindTexture( roughnessTexture, 4 );
-	g_engine->m_render->BindTexture( aoTexture, 5 );
+	//g_engine->m_render->BindTexture( metallicTexture, 3 );
+	//g_engine->m_render->BindTexture( roughnessTexture, 4 );
+	//g_engine->m_render->BindTexture( aoTexture, 5 );
 
 	g_engine->m_render->DrawVertexArray( m_vertexes, m_indexes );
 
@@ -113,7 +118,8 @@ void ChessBoard::Render() const
 		g_engine->m_render->RenderSetup( nullptr, BlendMode::ALPHA);
 		g_engine->m_render->DrawVertexArray( tempVerts );
 
-		Shader* shader = g_engine->m_render->CreateOrGetShader( "Data/Shaders/PBR", VertexType::VERTEX_PCUTBN );
+		//Shader* shader = g_engine->m_render->CreateOrGetShader( "Data/Shaders/PBR", VertexType::VERTEX_PCUTBN );
+		Shader* shader = g_engine->m_render->CreateOrGetShader( "Data/Shaders/BlinnPhong", VertexType::VERTEX_PCUTBN );
 		g_engine->m_render->BindShader( shader );
 	}
 

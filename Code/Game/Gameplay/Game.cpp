@@ -149,16 +149,16 @@ void Game::Render() const
 	//RenderNonChessEntities();
 
 	g_engine->m_render->BeginCamera( *m_worldCamera );
-	Shader* blinnPhongShader = renderer->CreateOrGetShader( "Data/Shaders/PBR", VertexType::VERTEX_PCUTBN );
-	renderer->BindShader( blinnPhongShader );
+	//Shader* shader = renderer->CreateOrGetShader( "Data/Shaders/PBR", VertexType::VERTEX_PCUTBN );
+	Shader* shader = renderer->CreateOrGetShader( "Data/Shaders/BlinnPhong", VertexType::VERTEX_PCUTBN );
+	renderer->BindShader( shader );
 	m_testObj->Render();
 	m_chessMatch->Render();
 	m_player->Render();
 	g_engine->m_render->EndCamera( *m_worldCamera );
 
 	g_engine->m_render->BeginCamera( *m_screenCamera );
-	g_engine->m_render->RenderEmissive();
-	g_engine->m_render->BeginCamera( *m_screenCamera );
+	g_engine->m_render->RenderEmissive( m_screenCamera );
 }
 
 //-----------------------------------------------------------------------------------------------
