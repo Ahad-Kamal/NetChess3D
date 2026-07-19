@@ -82,6 +82,9 @@ public:
 
 	std::vector<Light> m_lights;
 
+	ShaderMode m_shaderMode = SHADER_MODE_BLINN_PHONG;
+	bool m_shaderSwitch = false;
+
 private:
 	std::vector<bool> m_showLights;
 	Vertex m_startVerts[ 3 ];

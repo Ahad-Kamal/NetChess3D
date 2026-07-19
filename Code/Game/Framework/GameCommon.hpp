@@ -43,6 +43,13 @@ enum GameState
 };
 
 //-----------------------------------------------------------------------------------------------
+enum ShaderMode
+{
+	SHADER_MODE_BLINN_PHONG,
+	SHADER_MODE_PBR
+};
+
+//-----------------------------------------------------------------------------------------------
 constexpr char FUNCTION_KEY_1 = 'p';
 constexpr char FUNCTION_KEY_8 = 'w';
 constexpr float WORLD_SIZE_X = 2.f;

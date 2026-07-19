@@ -149,16 +149,29 @@ void Game::Render() const
 	//RenderNonChessEntities();
 
 	g_engine->m_render->BeginCamera( *m_worldCamera );
-	//Shader* shader = renderer->CreateOrGetShader( "Data/Shaders/PBR", VertexType::VERTEX_PCUTBN );
-	Shader* shader = renderer->CreateOrGetShader( "Data/Shaders/BlinnPhong", VertexType::VERTEX_PCUTBN );
+
+	Shader* shader = nullptr;
+	if( m_shaderMode == SHADER_MODE_PBR )
+	{
+		shader = renderer->CreateOrGetShader( "Data/Shaders/PBR", VertexType::VERTEX_PCUTBN );
+	}
+	else
+	{
+		shader = renderer->CreateOrGetShader( "Data/Shaders/BlinnPhong", VertexType::VERTEX_PCUTBN );
+	}
 	renderer->BindShader( shader );
+
 	m_testObj->Render();
 	m_chessMatch->Render();
 	m_player->Render();
 	g_engine->m_render->EndCamera( *m_worldCamera );
 
 	g_engine->m_render->BeginCamera( *m_screenCamera );
-	g_engine->m_render->RenderEmissive( m_screenCamera );
+
+	if( m_shaderMode == SHADER_MODE_BLINN_PHONG )
+	{
+		g_engine->m_render->RenderEmissive( m_screenCamera );
+	}
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -206,7 +219,7 @@ void Game::UpdateDearImGui()
 {
 	//ImGui::ShowDemoWindow( &m_showGUI );
 
-	ImGui::SetNextWindowSize( ImVec2( 400.f, 820.f ), ImGuiCond_FirstUseEver );
+	ImGui::SetNextWindowSize( ImVec2( 400.f, 850.f ), ImGuiCond_FirstUseEver );
 	ImGui::PushStyleColor( ImGuiCol_TitleBgActive, ImVec4( 0.2f, 0.6f, 0.8f, 1.f ) ); 
 	ImGui::PushStyleColor( ImGuiCol_Header, ImVec4( 0.2f, 0.6f, 0.8f, 1.f ) );
 	ImGui::PushStyleColor( ImGuiCol_Button, ImVec4( 0.1f, 0.1f, 0.1f, 1.f ) );
@@ -309,6 +322,21 @@ void Game::UpdateDearImGui()
 	if( ImGui::SliderInt( "Debug int", &m_debugID, 0, 13 ) )
 	{
 		g_engine->m_render->SetPerFrameConstants( m_debugID );
+	}
+
+	if( ImGui::RadioButton( "Shader Mode", m_shaderSwitch ) )
+	{
+		m_shaderSwitch = !m_shaderSwitch;
+
+		m_shaderMode = ( m_shaderSwitch ) ? SHADER_MODE_PBR : SHADER_MODE_BLINN_PHONG;
+	}
+	if( m_shaderSwitch )
+	{
+		ImGui::Text( "Current Shader: PBR" );
+	}
+	else
+	{
+		ImGui::Text( "Current Shader: BlinnPhong with Bloom" );
 	}
 
 	ImGui::PopStyleColor();
