@@ -319,7 +319,7 @@ void Game::UpdateDearImGui()
 	}
 
 	ImGui::Text( "Debug Shader options" );
-	if( ImGui::SliderInt( "Debug int", &m_debugID, 0, 13 ) )
+	if( ImGui::SliderInt( "Debug int", &m_debugID, 0, 15 ) )
 	{
 		g_engine->m_render->SetPerFrameConstants( m_debugID );
 	}
