@@ -312,6 +312,18 @@ float4 PixelMain( PixelInput input ) : SV_Target0
     {
         finalColor.rgb = specular;
     }
+    else if( c_debugID == 13 )
+    {
+        finalColor.rgb = D;
+    }
+    else if( c_debugID == 14 )
+    {
+        finalColor.rgb = G;
+    }
+    else if( c_debugID == 15 )
+    {
+        finalColor.rgb = F;
+    }
 
     return finalColor;
 }
