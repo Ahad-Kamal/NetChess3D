@@ -46,8 +46,9 @@ struct Light
 cbuffer PerFrameConstants : register( b1 )
 {
     float c_time;
+    float3 c_cameraPosition;
     int c_debugID;
-    float2 PER_FRAME_EMPTY_PADDING;
+    float3 PER_FRAME_EMPTY_PADDING;
 };
 
 //------------------------------------------------------------------------------------------------
@@ -56,8 +57,6 @@ cbuffer CameraConstants : register( b2 )
 	float4x4 c_worldToCameraTransform;	// View transform
 	float4x4 c_cameraToRenderTransform;	// Non-standard transform from game to DirectX conventions
 	float4x4 c_renderToClipTransform;		// Projection transform
-	float3 c_cameraPosition;
-	float CAMERA_EMPTY_PADDING;
 };
 
 //------------------------------------------------------------------------------------------------
