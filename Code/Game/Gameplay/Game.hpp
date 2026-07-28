@@ -82,8 +82,8 @@ public:
 
 	std::vector<Light> m_lights;
 
-	ShaderMode m_shaderMode = SHADER_MODE_BLINN_PHONG;
-	bool m_shaderSwitch = false;
+	ShaderMode m_shaderMode = SHADER_MODE_PBR;
+	bool m_shaderSwitch = true;
 
 private:
 	std::vector<bool> m_showLights;

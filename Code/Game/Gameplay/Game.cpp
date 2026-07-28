@@ -64,7 +64,7 @@ void Game::Startup()
 	m_showLights = std::vector<bool>( 8, true );
 	CreateLights();
 	SetLightConstants( Vec3(), Vec4(1.f, 1.f, 1.f, 1.f), m_lights);
-	g_engine->m_render->SetPerFrameConstants( 0 );
+	g_engine->m_render->SetPerFrameConstants( 0, Vec3() );
 
 	m_worldCamera = new Camera();
 	m_screenCamera = new Camera();
@@ -127,6 +127,8 @@ void Game::Update()
 
 	m_screenCamera->SetOrthoView( Vec2( 0.f, 0.f ), Vec2( SCREEN_SIZE_X, SCREEN_SIZE_Y ) );
 	m_worldCamera->SetPerspectiveView( g_engine->m_window->m_config.m_clientAspect, 60.f, 0.1f, 100.f );
+
+	g_engine->m_render->SetPerFrameConstants( m_debugID, m_player->m_position );
 }
 
 //-----------------------------------------------------------------------------------------------
@@ -321,7 +323,7 @@ void Game::UpdateDearImGui()
 	ImGui::Text( "Debug Shader options" );
 	if( ImGui::SliderInt( "Debug int", &m_debugID, 0, 15 ) )
 	{
-		g_engine->m_render->SetPerFrameConstants( m_debugID );
+		//g_engine->m_render->SetPerFrameConstants( m_debugID );
 	}
 
 	if( ImGui::RadioButton( "Shader Mode", m_shaderSwitch ) )
@@ -496,52 +498,52 @@ void Game::UpdateKeyboardInput()
 	InputSystem* input = g_engine->m_input;
 	if( input->WasKeyJustPressed( '0' ) )
 	{
-		g_engine->m_render->SetPerFrameConstants( 0 );
+		//g_engine->m_render->SetPerFrameConstants( 0 );
 		m_debugID = 0;
 	}
 	if( input->WasKeyJustPressed( '1' ) )
 	{
-		g_engine->m_render->SetPerFrameConstants( 1 );
+		//g_engine->m_render->SetPerFrameConstants( 1 );
 		m_debugID = 1;
 	}
 	if( input->WasKeyJustPressed( '2' ) )
 	{
-		g_engine->m_render->SetPerFrameConstants( 2 );
+		//g_engine->m_render->SetPerFrameConstants( 2 );
 		m_debugID = 2;
 	}
 	if( input->WasKeyJustPressed( '3' ) )
 	{
-		g_engine->m_render->SetPerFrameConstants( 3 );
+		//g_engine->m_render->SetPerFrameConstants( 3 );
 		m_debugID = 3;
 	}
 	if( input->WasKeyJustPressed( '4' ) )
 	{
-		g_engine->m_render->SetPerFrameConstants( 4 );
+		//g_engine->m_render->SetPerFrameConstants( 4 );
 		m_debugID = 4;
 	}
 	if( input->WasKeyJustPressed( '5' ) )
 	{
-		g_engine->m_render->SetPerFrameConstants( 5 );
+		//g_engine->m_render->SetPerFrameConstants( 5 );
 		m_debugID = 5;
 	}
 	if( input->WasKeyJustPressed( '6' ) )
 	{
-		g_engine->m_render->SetPerFrameConstants( 6 );
+		//g_engine->m_render->SetPerFrameConstants( 6 );
 		m_debugID = 6;
 	}
 	if( input->WasKeyJustPressed( '7' ) )
 	{
-		g_engine->m_render->SetPerFrameConstants( 7 );
+		//g_engine->m_render->SetPerFrameConstants( 7 );
 		m_debugID = 7;
 	}
 	if( input->WasKeyJustPressed( '8' ) )
 	{
-		g_engine->m_render->SetPerFrameConstants( 8 );
+		//g_engine->m_render->SetPerFrameConstants( 8 );
 		m_debugID = 8;
 	}
 	if( input->WasKeyJustPressed( '9' ) )
 	{
-		g_engine->m_render->SetPerFrameConstants( 9 );
+		//g_engine->m_render->SetPerFrameConstants( 9 );
 		m_debugID = 9;
 	}
 
