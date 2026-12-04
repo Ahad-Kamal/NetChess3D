@@ -206,10 +206,10 @@ PixelInput VertexMain( VertexInput input )
 float4 PixelMain( PixelInput input ) : SV_Target0
 {
 	// Get samples
-	float4 albedoTexel = albedoTexture.Sample( albedoSampler, input.uv );
     float4 normalTexel = normalTexture.Sample( normalSampler, input.uv );
 	float4 metallicTexel = metallicTexture.Sample( metallicSampler, input.uv );
 	float4 roughnessTexel = roughnessTexture.Sample( roughnessSampler, input.uv );
+	float4 albedoTexel = albedoTexture.Sample( albedoSampler, input.uv );
 	float4 aoTexel = aoTexture.Sample( aoSampler, input.uv );
 	
 	float metallic = metallicTexel.r;
